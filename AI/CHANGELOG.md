@@ -1,0 +1,145 @@
+# Kora Changelog
+
+All notable changes to Kora are documented here.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/), adapted for product development.
+
+---
+
+## [Unreleased]
+
+### Planned
+- Document persistence (localStorage)
+- Real text editing capability
+- Multiple document support with persistence
+- Search implementation
+- Component extraction from App.tsx
+
+---
+
+## [2026-10-04]
+
+### Added
+- **Documentation Suite**: Created comprehensive project documentation
+  - ARCHITECTURE.md - System design, framework, components, state management
+  - DECISIONS.md - Recorded architectural and product decisions
+  - CURRENT_STATE.md - What actually works today vs. what's partial
+  - ROADMAP.md - Phased development plan with timelines
+  - CHANGELOG.md - This file
+
+- **Master Context Import**: Added KORA_MASTER_CONTEXT.md to AI/ folder
+  - 45 product and development principles
+  - Philosophy and constraints
+  - Guidance for future AI-assisted development
+
+### Status
+- Application has working UI prototype with three-panel layout
+- Index navigation functional
+- Outline display functional
+- Keyboard shortcuts working
+- Modal system in place
+- Theme switching (light/dark) working
+- Focus mode working
+
+### Known Limitations
+- **No persistence**: Data lost on refresh
+- **No editing**: Editor content is static
+- **No real search**: Search modal UI only
+- **Single document content**: Only "The Human Condition" has content
+- **No import/export**: No data portability yet
+
+### Next Priority
+1. Implement document persistence (localStorage)
+2. Enable text editing in editor
+3. Support multi-document workflows with persistence
+4. Implement search functionality
+
+---
+
+## [Initial Prototype - Pre-2026-10-04]
+
+### Foundation
+- React 19 + Vite 8 + TypeScript scaffold
+- Tailwind CSS v4 styling
+- Three-panel layout (Index, Editor, Outline)
+- Hardcoded demonstration data
+- Sample document: "The Human Condition"
+
+### Features Completed
+- Desktop UI shell with top navigation bar
+- Index tree navigation (nested folders, spaces, books, documents, collections)
+- Index tree expand/collapse
+- Document selection
+- Outline view with heading hierarchy
+- Outline navigation (smooth scroll to sections)
+- Editor with structured content display
+- Focus mode (hides panels)
+- Panel visibility toggles
+- Responsive layout (adapts below 760px)
+- Theme switching (light/dark mode)
+- Compact density mode for Index
+- Hierarchy guides in Index
+- Keyboard shortcuts (⌘K for commands, ⌘P for search, ESC for close)
+- Command palette modal
+- Search modal (UI only)
+- Create/Rename modal
+- History modal
+- Share modal
+- Settings modal
+- Contextual menus (right-click on Index items)
+- Toast notifications
+- Rich typography (DM Sans + Source Serif 4)
+- Calm, editorial visual design
+
+### Architecture
+- Single-file component (App.tsx) with all logic
+- React hooks for state management (useState, useRef, useMemo)
+- Hardcoded data structures (tree, document metadata, outline)
+- No routing
+- No persistence layer
+- No external state management
+
+### Known Technical Debt
+- App.tsx is large (~456 lines); needs component extraction
+- State management entirely in one component
+- Hardcoded data makes testing workflows difficult
+- No separation between UI and data layers
+- No error handling for edge cases
+
+---
+
+## Development Philosophy
+
+This changelog tracks what actually works and ships.
+
+- **Added**: New features or capabilities
+- **Changed**: Changes to existing functionality
+- **Fixed**: Bug fixes
+- **Removed**: Removed features
+- **Deprecated**: Features being phased out
+- **Security**: Security fixes or improvements
+
+Focus on **meaningful changes**, not every CSS tweak or refactor.
+
+---
+
+## Version Numbering
+
+Kora uses semantic versioning:
+- **MAJOR** (X.0.0) - Breaking changes or major feature releases
+- **MINOR** (0.X.0) - New features, backward compatible
+- **PATCH** (0.0.X) - Bug fixes
+
+Pre-1.0.0 (current): Rapid iteration, breaking changes possible.
+
+---
+
+## Maintenance
+
+This changelog is updated:
+- At the end of each development session
+- When significant features complete
+- When releases are made
+- Quarterly for status review
+
+Keep entries concise and user-focused.
