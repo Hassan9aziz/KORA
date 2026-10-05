@@ -1,0 +1,10 @@
+{
+  "description": "Kora is a sophisticated writing and knowledge organization tool designed for writers and researchers, enabling seamless structuring, editing, and connecting of ideas.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}
