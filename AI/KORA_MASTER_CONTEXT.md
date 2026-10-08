@@ -4,6 +4,18 @@
 
 Kora is a personal-first writing and knowledge application.
 
+## CURRENT DIRECTION CHECKPOINT — 2026-10-08
+
+The immediate owner requirement is personal Windows desktop writing directly in an existing Markdown folder managed by OneDrive, including a single 300,000+ word file. Preserve portable text, customizable appearance, and the Index / Editor / Outline experience. No mandatory hosting, accounts, or AI.
+
+Follow AI/ROADMAP.md for progression and AI/CURRENT_STATE.md for evidence and next actions. M1 evaluates desktop/large-file feasibility; M2 delivers safe local writing; M3 delivers daily-use launch and usability. Safe saving and recovery are part of the first usable release, not something to postpone until after advanced features.
+
+Tauri with React and CodeMirror 6 is proposed, not finalized or implemented. See AI/DESKTOP_PLAN.md and AI/DECISIONS.md. Direct Markdown files supersede earlier browser-storage-first plans for writing. Browser preferences/caches are distinct from source documents.
+
+AI and plugins remain deferred. Plugin consolidation suggestions and daily-dump/thoughts/plans assistance are additions, recorded in AI/FUTURE_IDEAS.md. The ten-year horizon is durable ownership and useful writing, not a promise to ship every possible feature.
+
+Respect the owner's control of tests, builds, launches, and performance checks. A plan listing checks is not authorization to execute them. This checkpoint refines the sequencing in section 42; enduring product principles below still apply.
+
 This document is the persistent product context for AI coding agents working on Kora.
 
 Read this document before making substantial architectural, UI, data-model, or feature decisions.

@@ -1,0 +1,11 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "main",
+  "description": "Local Kora window; document commands enforce the selected workspace on the Rust side.",
+  "windows": ["main"],
+  "permissions": [
+    "core:event:default", "core:window:allow-close", "core:window:allow-destroy",
+    "allow-choose-workspace", "allow-list-directory", "allow-read-document", "allow-write-document",
+    "allow-create-document", "allow-create-directory", "allow-save-draft", "allow-list-revisions", "allow-read-revision"
+  ]
+}

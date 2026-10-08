@@ -2,6 +2,48 @@
 
 This document records important architectural and product decisions made during Kora's development.
 
+## 2026-10-08 — Current requirements and proposed direction
+
+This section supersedes older planning text below where explicitly identified. It does not claim implementation.
+
+### D-2026-10-08-01: Existing Markdown files are the source of truth
+
+**Status:** Owner requirement; not implemented.
+
+Open a user-selected local folder, including OneDrive folders, and save directly to ordinary Markdown files. Keep writing accessible from other editors and separate from app installation. Browser storage is not the primary document store. Settings and rebuildable indexes may use separate storage later.
+
+**Why:** Existing workflow, portability, offline use, and no mandatory service costs. Supersedes the localStorage/IndexedDB-first document-storage sequence below. OneDrive synchronization is external to Kora and does not replace recovery/conflict handling.
+
+### D-2026-10-08-02: Large-file responsiveness is an early gate
+
+**Status:** Owner requirement; not measured.
+
+A single file can exceed 300,000 words. Evaluate real editing before expanding features. Do not force splitting. Preserve text/Unicode and avoid full-document UI work on every keystroke. Treat launch footprint and typing performance as separate measurements.
+
+### D-2026-10-08-03: Tauri + React + CodeMirror 6
+
+**Status:** Assistant proposal awaiting owner direction and evaluation; not finalized.
+
+Retain React/UI, evaluate Tauri for a smaller desktop distribution, and evaluate CodeMirror 6 for large-document source editing. Electron remains a viable alternative. Tauri introduces Rust/build tooling and does not guarantee lower memory or faster typing.
+
+Keep editor/workspace logic separate from a narrow desktop adapter. Do not maintain both shells or promise cost-free migration. Revisit on setup constraints, measured performance, platform needs, or editor compatibility. See DESKTOP_PLAN.md.
+
+### D-2026-10-08-04: Progression-based planning
+
+**Status:** Owner requested documentation approach; recorded in ROADMAP.md.
+
+Use milestones with evidence and dependencies rather than fixed delivery dates. Separate implementation from verification. Safe saving/recovery is needed before daily use. Tests/builds/launches require authorization when not already given. Longer horizons guide direction, not commitments.
+
+### D-2026-10-08-05: Preserve future additions without changing the core
+
+**Status:** Owner ideas recorded; implementation deferred.
+
+Plugin suggestions should help creators consolidate overlapping work, not merely recommend more installations. Daily writing/dumps, clearer thoughts, memories, and plans/suggestions may gain optional AI later. No algorithm, forced-merger policy, provider, or new governance model is selected. See FUTURE_IDEAS.md.
+
+## Historical decisions
+
+Older entries below describe the prototype and earlier options. Use the current decisions above and CURRENT_STATE for active direction.
+
 ## Decision: React + Vite for Initial Implementation
 
 **Date**: Initial prototype (likely September-October 2026)
@@ -58,7 +100,7 @@ This document records important architectural and product decisions made during 
 - Must implement persistence before beta
 
 **Next Step**:
-Replace hardcoded data with proper document loading (likely from localStorage/IndexedDB initially, moving to local files later for desktop version).
+Replace hardcoded data with loading from user-selected Markdown files under D-2026-10-08-01; the earlier browser-storage-first proposal is superseded.
 
 ---
 
@@ -166,12 +208,12 @@ Replace hardcoded data with proper document loading (likely from localStorage/In
 - Better to iterate on data model first
 - Sequence: working UI → working persistence → syncing (optional)
 
-**Planned Sequence**:
-1. ~~Prototype UI~~ (current)
-2. localStorage / IndexedDB persistence (next)
-3. File-based persistence for desktop
-4. Optional: cloud sync (future)
-5. Optional: collaboration (further future)
+**Updated Sequence (2026-10-08)**:
+1. Existing prototype UI
+2. Desktop/editor feasibility with a large document (M1)
+3. Direct Markdown saving, recovery, and conflict handling (M2)
+4. Daily-use Windows release (M3)
+5. Optional broader capabilities only when reprioritized
 
 **Consequences**:
 - Current version loses data on refresh (acceptable for prototype)
@@ -296,12 +338,12 @@ Replace hardcoded data with proper document loading (likely from localStorage/In
 ## Pending Decisions (To Be Made)
 
 ### Data Persistence Format
-- **Question**: JSON files, SQLite, IndexedDB, or other?
-- **Considerations**: Local-first requirement, offline support, eventual portability
-- **Impact**: Core data model, import/export, sync capability
+- **Resolved requirement**: Markdown source files in a user-selected local folder.
+- **Still open**: Settings/index/recovery storage locations and retention policy.
+- **Impact**: File identity, conflict handling, recovery, portability.
 
 ### Editor Implementation
-- **Question**: ContentEditable, Monaco, ProseMirror, Slate, or other?
+- **Question**: Does proposed CodeMirror 6 meet the owner's large-file and writing workflow needs?
 - **Considerations**: Rich text support, extensibility, maintainability, performance
 - **Impact**: Editing capability, plugin support, eventual collaboration
 

@@ -2,7 +2,9 @@
 
 ## Overview
 
-Kora is a personal-first writing and knowledge application built with React 19, Vite, and Tailwind CSS v4. The application is designed to run locally with no external dependencies or cloud requirements.
+Kora is a personal-first writing and knowledge application built with React 19, Vite, and Tailwind CSS v4. It currently runs as a web prototype. A packaged offline desktop app and direct Markdown file access are planned, not implemented.
+
+Updated documentation: 2026-10-08. This describes source structure, not runtime verification. CURRENT_STATE is authoritative for working/partial behavior. DESKTOP_PLAN describes the proposed future boundaries; Tauri and CodeMirror are not installed or finalized by this docs change.
 
 ## Framework & Technology Stack
 
@@ -122,7 +124,7 @@ The writing surface where content is displayed and edited.
 - `toast` - Toast notification message
 - `compact` - Index density mode
 - `guides` - Hierarchy guides visibility
-- `saving` - Autosave indicator state
+- `saving` - Simulated saving indicator state; no disk persistence
 
 **Future Considerations**:
 As the application grows, consider migrating to a more structured state management approach (e.g., Context API with useReducer or a lightweight state library).
@@ -221,17 +223,17 @@ All modals close with ESC key.
 ### Current Limitations
 
 1. **No Persistence**: All data is hardcoded. No saving to disk or database.
-2. **No Real Editing**: The editor component is not contentEditable or connected to state.
-3. **No Search**: Search modal UI exists but has no backend.
-4. **No Internal Links**: Link rendering exists but doesn't navigate to documents.
-5. **Single Document Display**: Only "The Human Condition" document is rendered.
+2. **Session-only Editing**: A contentEditable surface exists, without durable document storage.
+3. **Demo Search**: Filters hardcoded passages, not actual workspace files.
+4. **Demo Links**: In-session navigation exists, without a persistent link system.
+5. **Demo Documents**: Index selection changes the center document; content is hardcoded.
 6. **No Autosave**: No background persistence.
 
 ### Near-Term Requirements
 
-1. **Document Persistence**: Save document content to local storage or IndexedDB
-2. **Real Editor**: Implement contentEditable or use a proper editor library
-3. **Document Loading**: Load document list and content from persistent storage
+1. **Desktop/Editor Feasibility**: Evaluate proposed Tauri and CodeMirror with a 300,000+ word file
+2. **Document Persistence**: Direct Markdown files, safe writes, recovery, and external-change handling
+3. **Document Loading**: Read the user-selected existing folder, including OneDrive-managed folders
 4. **Search Implementation**: Implement basic full-text search
 5. **Internal Links**: Make links within documents navigate to related documents
 
@@ -239,7 +241,7 @@ All modals close with ESC key.
 
 **Current State**:
 - Small prototype scale (~1000 lines of JSX)
-- No optimization needed yet
+- Prototype performance is not evidence for the required 300,000+ word workload
 
 **Future Concerns** (from Master Context):
 - Documents can grow to tens of thousands or millions of words
@@ -250,7 +252,7 @@ All modals close with ESC key.
 
 ## Security & Data Safety
 
-**Current**: No sensitive data handling (prototype only)
+**Current**: Demo content and session-only editing; this is not a safe persistence implementation for private writing.
 
 **Future Requirements**:
 - No cloud transmission without explicit user consent

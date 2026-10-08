@@ -1,453 +1,163 @@
-# Kora Development Roadmap
-
-This roadmap distinguishes between immediate priorities, near-term work, future capabilities, and out-of-scope items.
-
-Based on the Master Context (Section 42: CURRENT PRIORITY ORDER), this roadmap organizes work into phases.
-
----
-
-## NOW (Current Phase - October 2026)
-
-### Core UI & Interaction
-- [x] Three-panel layout (Index, Editor, Outline)
-- [x] Panel toggle and focus mode
-- [x] Index tree navigation
-- [x] Outline section navigation
-- [x] Keyboard shortcuts (⌘K, ⌘P, ESC)
-- [x] Modal system (search, create, settings, etc.)
-- [x] Theme switching (light/dark)
-- [ ] **Component extraction** - Break App.tsx into smaller files for maintainability
-
-### Documentation
-- [x] ARCHITECTURE.md - System design and component overview
-- [x] DECISIONS.md - Major architectural decisions
-- [x] CURRENT_STATE.md - What actually works today
-- [x] ROADMAP.md - This file
-- [ ] CHANGELOG.md - Version history and changes
-
-### Environment & Setup
-- [ ] Verify Vite dev server runs locally
-- [ ] Confirm hot reload works
-- [ ] Test build process
-- [ ] Document local development workflow
-
----
-
-## NEXT (Immediate Phase - October/November 2026)
-
-### Phase 1: Local Persistence (HIGH PRIORITY)
-
-**Goal**: Make the application retain data across page refreshes.
-
-#### Tasks:
-1. **Document Storage**
-   - [ ] Implement localStorage-based persistence
-   - [ ] Create storage interface/abstraction
-   - [ ] Save Index tree structure
-   - [ ] Save document metadata
-   - [ ] Load on app startup
-
-2. **Document Content Storage**
-   - [ ] Decide on content format (JSON? Markdown? HTML?)
-   - [ ] Store current document's content
-   - [ ] Restore content on document selection
-   - [ ] Test with sample documents
-
-3. **State Persistence**
-   - [ ] Persist selected document
-   - [ ] Persist panel visibility
-   - [ ] Persist theme preference
-   - [ ] Persist expanded tree branches
-
-4. **Testing**
-   - [ ] Verify data persists after refresh
-   - [ ] Test with empty storage
-   - [ ] Test with large documents (~10k words)
-   - [ ] Test upgrade scenarios
-
-**Success Criteria**:
-- Application remembers selected document after refresh
-- Panel state is preserved
-- Content doesn't disappear
-- App starts quickly with persistence layer
-
----
-
-### Phase 2: Real Document Editing (HIGH PRIORITY)
-
-**Goal**: Enable actual writing in the editor.
-
-#### Tasks:
-1. **Editor Implementation**
-   - [ ] Choose editor approach (contentEditable vs. library)
-   - [ ] Implement basic text input
-   - [ ] Support heading levels (h2, h3, h4)
-   - [ ] Support paragraph formatting
-   - [ ] Support lists (unordered initially)
-
-2. **Editor State Management**
-   - [ ] Wire editor state to React state
-   - [ ] Update document on every change
-   - [ ] Implement debounced autosave
-   - [ ] Show "Unsaved changes" indicator
-
-3. **Selection Formatting** (Phase 2.2)
-   - [ ] Bold (⌘B / Ctrl+B)
-   - [ ] Italic (⌘I / Ctrl+I)
-   - [ ] Link insertion (⌘K in editor)
-   - [ ] Formatting toolbar
-
-4. **Testing**
-   - [ ] Type text and verify it saves
-   - [ ] Create new document and edit
-   - [ ] Test autosave timing
-   - [ ] Test large document editing
-
-**Success Criteria**:
-- Users can write in the editor
-- Text persists to storage
-- Formatting is maintained
-- No performance issues with moderate-sized documents
-
----
-
-### Phase 3: Search Implementation (MEDIUM PRIORITY)
-
-**Goal**: Enable users to find documents and content.
-
-#### Tasks:
-1. **Basic Search**
-   - [ ] Search document titles
-   - [ ] Search document content
-   - [ ] Display matching documents
-   - [ ] Show result preview/excerpt
-
-2. **Search UI**
-   - [ ] Convert search modal from placeholder to functional
-   - [ ] Display search results with titles and excerpts
-   - [ ] Navigate to results
-   - [ ] Show "no results" state
-
-3. **Search Performance**
-   - [ ] Implement efficient search for current scale (~20 docs)
-   - [ ] Plan indexing strategy for future growth
-   - [ ] Test with large content
-
-4. **Testing**
-   - [ ] Search finds matching documents
-   - [ ] Search finds matching content within documents
-   - [ ] Clicking result opens document
-   - [ ] Empty search state handled
-
-**Success Criteria**:
-- Users can search workspace by title and content
-- Search results are accurate
-- Search is fast enough for responsive feel
-- Works with current document scale
-
----
-
-### Phase 4: Multiple Documents (MEDIUM PRIORITY)
-
-**Goal**: Support real multi-document workflows.
-
-#### Tasks:
-1. **Document Management**
-   - [ ] Create new documents
-   - [ ] Rename documents (persist the change)
-   - [ ] Delete documents (soft delete?)
-   - [ ] Move documents between folders
-
-2. **Document Switching**
-   - [ ] Ensure editor content updates on selection
-   - [ ] Outline updates with selected document's structure
-   - [ ] Recent documents list works
-   - [ ] Test switching between many documents
-
-3. **Index Operations**
-   - [ ] Create new folders
-   - [ ] Rename folders
-   - [ ] Reorganize tree (drag-and-drop or cut-paste)
-   - [ ] Persist organizational changes
-
-4. **Testing**
-   - [ ] Create and edit 5+ documents
-   - [ ] Switch between documents without data loss
-   - [ ] Organize documents into folders
-   - [ ] Verify organization persists
-
-**Success Criteria**:
-- Full multi-document workflow works
-- Organizing documents is intuitive
-- No data loss on operations
-- Fast switching between documents
-
----
-
-## LATER (Future Phases - Planning)
-
-### Phase 5: Advanced Editor (Q4 2026 - Q1 2027)
-
-**Goal**: Support rich content structures beyond basic text and headings.
-
-#### Features:
-- [ ] Quotations (styled block quotes)
-- [ ] Tables (structured data)
-- [ ] Callouts (info boxes)
-- [ ] Code blocks
-- [ ] Embedded content (images, videos)
-- [ ] Links with previews
-- [ ] Table of contents generation
-- [ ] Footnotes/sidenotes
-
-**Constraints**:
-- Must remain focused on writing experience
-- Avoid feature bloat
-- Keep UI calm and focused
-
----
-
-### Phase 6: Internal Links & Knowledge Graph (Q4 2026 - Q1 2027)
-
-**Goal**: Connect documents through internal references.
-
-#### Features:
-- [ ] Stable document IDs (not dependent on filenames)
-- [ ] Create links to other documents
-- [ ] Backlinks (show documents that reference this one)
-- [ ] Link previews (hover to see excerpt)
-- [ ] Broken link detection
-- [ ] Rename documents safely (links still work)
-- [ ] Bidirectional link visualization (future)
-
-**Considerations**:
-- Link format (e.g., `[[Document Name]]` or `{ref:doc-id}`)
-- How to handle ambiguous references
-- Performance of backlink queries
-- Export handling for links
-
----
-
-### Phase 7: Import/Export & Portability (Q1 2027)
-
-**Goal**: Ensure user data can move in and out of Kora.
-
-#### Features:
-- [ ] Export single document as Markdown
-- [ ] Export entire workspace as zip
-- [ ] Export as PDF
-- [ ] Import Markdown documents
-- [ ] Import from other note-taking apps
-- [ ] Preserve links and structure on import/export
-
-**Principles**:
-- Markdown should be the interchange format
-- Exported documents should be readable/editable outside Kora
-- Re-imported documents should work correctly
-
----
-
-### Phase 8: Version History & Backup (Q1-Q2 2027)
-
-**Goal**: Protect user writing and enable recovery.
-
-#### Features:
-- [ ] Automatic local backups
-- [ ] Version history (snapshots of document over time)
-- [ ] Restore to previous version
-- [ ] Compare versions
-- [ ] Backup export
-- [ ] Recovery from accidental deletion
-
-**Strategy**:
-1. Implement basic snapshots first (on-save or periodic)
-2. Add ability to restore snapshots
-3. Add diff/compare view
-4. Add backup export
-5. Add recovery tools
-
----
-
-### Phase 9: Outline Enhancements (Q1 2027)
-
-**Goal**: Improve document structure management.
-
-#### Features:
-- [ ] Outline generated from document headings (real-time)
-- [ ] Drag-to-reorder outline items (reorders document)
-- [ ] Promote/demote heading levels from outline
-- [ ] Create new heading from outline
-- [ ] Hide outline items (folding)
-- [ ] Outline-based navigation for very long documents
-
-**Constraints**:
-- Real-time outline sync with document changes
-- Performance with thousands of headings
-- Preserve document content integrity on structural changes
-
----
-
-### Phase 10: Advanced Search (Q2 2027)
-
-**Goal**: Make search powerful and intelligent.
-
-#### Features:
-- [ ] Full-text indexing (for performance)
-- [ ] Search by document type
-- [ ] Search by date created/modified
-- [ ] Search by tags/labels (if added)
-- [ ] Saved searches
-- [ ] Search history
-- [ ] Faceted search
-
-**Considerations**:
-- Search index update strategy
-- Performance with very large libraries (10k+ docs)
-- Mobile search support
-
----
-
-## EXPERIMENTAL
-
-These are conceptual possibilities. Do NOT implement without explicit approval.
-
-### AI-Assisted Features (Optional)
-
-**Possible features** (if local AI becomes feasible):
-- Document classification
-- Automatic tagging
-- Summarization
-- Writing suggestions
-- Semantic search
-
-**Constraints**:
-- Must remain optional
-- Must work offline
-- Must not require subscriptions
-- User's writing should never be sent anywhere
-
----
-
-### Collaboration (Optional, Lower Priority)
+# Kora progression roadmap
 
-**Possible features** (if needed):
-- Shared documents
-- Collaborative editing
-- Comments/annotations
-- Permissions system
-- Contributor tracking
-
-**Constraints**:
-- Must preserve single-user primary experience
-- Should not become a social network
-- Complex synchronization challenges
-- Defer until core product is mature
-
----
-
-### Synchronization (Optional, Much Later)
+Updated: 2026-10-08. Planning document; not a claim that features are implemented.
 
-**Possible approach**:
-- Local-first storage (completed first)
-- Optional sync to cloud (if user chooses)
-- Conflict resolution
-- Offline-first operation
-
-**Constraints**:
-- Only after local persistence is solid
-- Must preserve local ownership
-- Encryption mandatory for any cloud storage
-
----
-
-## OUT OF SCOPE
-
-These will **not** be implemented as part of Kora:
-
-- Social networking features (followers, likes, feeds, sharing)
-- Project management tools (burndown charts, Gantt charts, project templates)
-- Team dashboards
-- Engagement metrics or notifications designed to be addictive
-- Real-time collaboration on public documents
-- Mandatory accounts or authentication
-- Analytics or telemetry
-- Ads or monetization within the product
-- Generic-SaaS aesthetic (excessive cards, gradients, gamification)
-
----
-
-## Dependency & Sequencing Notes
-
-**Critical Path**:
-1. Persistence (blocks everything else real)
-2. Document editing (enables writers)
-3. Multiple documents (enables real workflows)
-4. Search (enables finding things)
-
-**Can happen in parallel**:
-- Editor enhancements and advanced features
-- Outline improvements
-- Import/export
-
-**Must wait for predecessors**:
-- Version history needs persistence
-- Internal links need stable IDs and multi-document support
-- Collaboration needs solid single-user experience first
-
----
-
-## Success Metrics
-
-### Phase Completion Checklist
-
-After each phase, verify:
-
-1. **Functionality**: All promised features work
-2. **Performance**: No regression from previous phase
-3. **Data Integrity**: No data loss under normal use
-4. **Backward Compatibility**: Existing documents/settings preserved
-5. **Documentation**: Updated CURRENT_STATE.md and CHANGELOG.md
-6. **User Testing**: If applicable, tested with real use case
-
-### Application Health Checks
-
-Ongoing, every phase:
-
-- [ ] Application starts without errors
-- [ ] Can create documents
-- [ ] Can edit documents
-- [ ] Can navigate documents
-- [ ] Data persists after refresh
-- [ ] No console errors in normal use
-- [ ] Keyboard shortcuts work
-- [ ] Theme toggle works
-- [ ] Responsive layout works
-
----
-
-## Timeline Estimate
-
-Based on incremental development with one developer:
-
-- **NOW**: Documentation & setup (~1 week) ✓
-- **NEXT**: Phases 1-4 (~8-12 weeks, likely Oct-Dec 2026)
-- **LATER**: Phases 5-10 (~12-20 weeks, Q4 2026-Q2 2027)
-- **EXPERIMENTAL**: If needed (~ongoing, estimated Q2 2027+)
-
-**Realistic Goals for 2026**:
-- Stable persistence
-- Real document editing
-- Multi-document workflows
-- Basic search
-- Growing user library (50+ documents feasible)
-
----
-
-## Checkpoints & Review
-
-Review roadmap:
-- **Monthly**: Adjust based on progress and new learnings
-- **Quarterly**: Major strategic review
-- **After each phase**: Document lessons learned, update future estimates
-
-Keep roadmap realistic and responsive to actual development experience.
+## Direction
+
+Make Kora a dependable personal Windows writing app that opens an existing Markdown folder, preserves its files, and comfortably edits a single document of 300,000+ words. Preserve Index / Editor / Outline. The user's files currently live in OneDrive and must remain usable in other editors. AI is not current work.
+
+Progress follows demonstrated outcomes, not calendar deadlines. Day/week/year horizons below are orientation, not promises. A useful personal app is a successful outcome even if the ecosystem never happens.
+
+## Status and operating rules
+
+Use **planned**, **in progress**, **implemented, unverified**, **verified**, **deferred**, or **blocked**. Reserve **done** for a completed outcome with evidence. Documentation completion is separate from software completion.
+
+Record the active milestone, changes, verification evidence, issues, and next action in [CURRENT_STATE.md](CURRENT_STATE.md). Record important choices in [DECISIONS.md](DECISIONS.md). A button is not an implemented feature.
+
+The owner controls when tests, builds, app launches, and performance checks run. Ask when not already authorized; a roadmap checklist is not authorization. Unverified work does not pass a release gate. Use copies or generated documents for failure checks, never the sole original archive.
+
+## Current checkpoint
+
+| Milestone | Status | Dependency |
+|---|---|---|
+| M0: Direction and progression documentation | Written 2026-10-08 | Owner may refine choices |
+| M1: Desktop and large-document feasibility | Planned; next implementation work | Prerequisites and representative workload |
+| M2: Safe local Markdown writing | Planned | M1 |
+| M3: Personal daily-use release | Planned | M2 |
+| M4: Better writing and knowledge navigation | Deferred | Stable daily use |
+| M5: Private distribution and portability | Deferred | Safe install/update and recovery |
+| M6: Extensibility and plugin consolidation | Deferred | Stable core and extension boundaries |
+| M7: Optional thought organization and AI | Explicitly deferred | Owner chooses to revisit |
+
+## M0 — Establish the direction
+
+**Outcome:** Future sessions can understand the product, limitations, and next action without reconstructing this conversation.
+
+- Capture the existing Markdown/OneDrive workflow and large-file requirement.
+- Distinguish requirements from suggested technologies.
+- Replace browser-storage-first plans with direct Markdown ownership.
+- Preserve long-term ideas without making them immediate tasks.
+- Keep document roles clear; create a file only when it has a distinct purpose.
+
+**Evidence:** This roadmap, updated state/decision records, [DESKTOP_PLAN.md](DESKTOP_PLAN.md), and [FUTURE_IDEAS.md](FUTURE_IDEAS.md). No runtime changes or performance claims.
+
+## M1 — Prove the desktop and editor foundation
+
+**Outcome:** Open a representative large Markdown file in a desktop Kora prototype and establish whether editing fits the user's needs.
+
+1. Inspect installed tools and project scripts. Preserve the UI; extract only what this work needs.
+2. Evaluate the proposed Tauri + React + CodeMirror 6 route. Electron remains a fallback, not a second shell to maintain.
+3. Add folder/file selection through a narrow desktop adapter. No hardcoded private folder path is required.
+4. Initially load a copy/read-only sample. Keep text in a dedicated editor model rather than rebuilding it through React on every keystroke.
+5. Evaluate a single 300,000+ word file, including long paragraphs, wrapping, mixed Urdu/English, headings, links, and undo. Do not require splitting it.
+6. Record cold/warm opening, typing, scrolling, search, outline work, and memory with file size, machine, settings, and build type. Agree acceptable behavior with the owner.
+
+**Gate:** Authorized evaluation shows acceptable behavior on the owner's machine. If not, investigate the measured bottleneck before committing to the shell/editor. Small installer size alone does not pass.
+
+**Not yet:** A safe daily writing release, AI, plugins, a sync service, rich block editing, or broad refactoring.
+
+## M2 — Make local writing trustworthy
+
+**Outcome:** Open folder → edit file → save → close → reopen with intended content preserved.
+
+- Ordinary `.md` files are the source of truth. Browser storage may hold disposable preferences, never the only copy of writing.
+- Implement real navigation and basic file creation; handle filenames and Unicode safely.
+- Preserve syntax, whitespace, line endings, and supported encodings. Opening alone must not rewrite a file. Detect unsupported input rather than silently converting it.
+- Add Ctrl+S and debounced autosave; coordinate writes and distinguish dirty, saving, saved, and failed states.
+- Protect pending edits when switching or closing. Failed writes leave recoverable content and visible errors.
+- Implement safe replacement writes where supported, recovery copies, and external-change detection. Do not silently overwrite newer disk content.
+- Handle missing folders, read-only files, offline OneDrive placeholders, write failures, and edits from another application. Automatic conflict merging is not assumed.
+- Keep writing outside the installation directory. Decide settings/recovery locations and retention with the owner.
+
+**Gate:** Authorized checks establish save/reopen correctness, recovery after interrupted/failed writes, and safe external-change behavior. Record limits before daily use of the original archive.
+
+## M3 — Make Kora comfortable for daily use
+
+**Outcome:** Launch from a desktop shortcut and use Kora as an ordinary writing environment.
+
+- Package Windows build; document launch, update, and recovery.
+- Remember folder, document, caret/scroll position, theme, and panels.
+- Make fonts, size, spacing, page width, wrapping, and themes configurable without changing source text.
+- Derive Outline from real headings without full rescans on every keystroke.
+- Add in-document search, then folder search with cancelable/background work as needed.
+- Add rename/move with conflict handling; design deletion to be recoverable.
+- Keep core writing offline; bundle required assets rather than relying on remote fonts.
+- Remove or clearly label misleading prototype controls.
+
+**Gate:** Owner completes ordinary writing sessions and confirms usability. Authorized checks cover launch without a dev terminal, updates preserving writing, and M2 safety. Prioritize observed friction before expansion.
+
+## M4 — Deepen writing and knowledge features
+
+**Outcome:** Better navigation and structure without losing responsiveness or Markdown portability.
+
+Choose slices from actual needs:
+
+1. Heading folding, larger outlines, keyboard navigation, favorites, and recent files.
+2. Reading preview, relative attachments, links, tables, quotations, code, and footnotes.
+3. Internal links, backlinks, stable references, and safe renames. Design identity and relative-link rules before rewriting links.
+4. Version history/comparison beyond recovery copies, with bounded retention and restore UI.
+5. Optional formatted editing and structural rearrangement, only with Markdown round-trip rules and large-file behavior understood.
+6. Import/export for non-Markdown material, printing/PDF, and accessibility improvements.
+
+**Gate per slice:** A real workflow improves, content stays portable, and authorized regression/performance evidence is recorded. Do not convert the archive to proprietary content just to enable visual features.
+
+## M5 — Share selected copies and expand reach
+
+**Outcome:** Specific people can use their own copies without making the owner's writing public.
+
+- Start with independently stored local workspaces, manual update guidance, known limitations, and recovery instructions.
+- Selective distribution is not enforceable access control: recipients can forward an installer.
+- Reassess signing, updates, licensing, support, and actual costs at release time.
+- Consider other desktop systems based on demand and maintenance capacity.
+- Mobile is a separate usability/file-access investigation, not an automatic result of a desktop wrapper.
+- OneDrive folder use is separate from a Kora sync service. Accounts, shared workspaces, encryption, conflicts, and collaboration need separate designs if requested.
+
+**Gate:** Clear scope, safe updates, manageable support, and independent single-user local writing.
+
+## M6 — Extend without multiplying duplicate plugins
+
+**Outcome:** Extensions remain manageable for users and creators.
+
+- Introduce a small versioned extension API only after core boundaries stabilize.
+- Define permissions, disable/uninstall behavior, compatibility, and failure isolation before running third-party code.
+- Start from missing capabilities; use settings where a plugin is unnecessary.
+- Explore creator proposals and algorithm-assisted overlap detection. Explain shared/unique capabilities and suggest collaboration or voluntary consolidation.
+- Preserve legitimate alternatives; similar descriptions do not justify automatic merging.
+- Account for licenses, authorship, settings/data migration, existing users, and maintenance ownership.
+
+**Gate:** Core reliability and private writing are protected. Consolidation is creator-reviewed and preserves user choice. See [FUTURE_IDEAS.md](FUTURE_IDEAS.md).
+
+## M7 — Optional thinking assistance, later
+
+**Outcome:** Clarify accumulated writing while preserving original text and human control.
+
+- Daily free writing/dump, clearer thoughts, and separate plans/suggestions views.
+- Optional summaries, themes, unresolved questions, and important/recent memories linked to sources.
+- User corrections, pinning, exclusions, and forgetting; suggestions do not become commitments automatically.
+- AI is optional for writing, opening, basic search, and saving. Revisit privacy, local feasibility, costs, and stale/conflicting interpretations before implementation.
+
+**Gate:** Owner explicitly chooses to pursue it; it solves an observed need without displacing writing.
+
+## Time horizons — direction, not deadlines
+
+| Horizon from October 2026 | Focus | Evidence |
+|---|---|---|
+| First session / day | M0 and scope M1 | Shared direction, prerequisites, representative workload |
+| First sessions / weeks | M1 then M2 | Large-file behavior measured; save/recovery demonstrated |
+| Following weeks / months | M3 | Comfortable writing from a desktop shortcut |
+| First year | Stabilize M3 and selected M4 slices | Real archive use, safe updates, fewer recurring issues |
+| Years 1–3 | Deeper writing tools, possibly private distribution | Repeated needs and maintenance capacity justify additions |
+| Years 3–5 | Optional extensions, platforms, or thinking assistance | Explicit decisions and mature prerequisites |
+| Years 5–10, toward 2036 | Longevity | Writing readable outside Kora; practical restore, migrations, maintenance |
+
+Horizons may overlap or never be needed. The ten-year goal is a trusted home for years of writing, not a commitment to every possible feature.
+
+## Review rhythm
+
+- End of implementation sessions: update status, evidence, issues, and exact next action.
+- At milestone boundaries: review the gate with the owner before expanding scope.
+- During daily use: prioritize observed friction over speculation.
+- Every few months of active development: revisit choices, costs, and priorities. This creates no automatic scheduled task.
+- Yearly when useful: review portability, recovery, dependencies, and whether Kora still serves its purpose.
+
+New ideas enter FUTURE_IDEAS unless explicitly reprioritized. Ask about decisions affecting data, compatibility, substantial scope, or workflow; keep small reversible choices moving.

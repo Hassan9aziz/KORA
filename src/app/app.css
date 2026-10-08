@@ -1,0 +1,68 @@
+.kora-app { height: 100dvh; display: flex; flex-direction: column; color: var(--ink); background: var(--canvas); font-family: "DM Sans", sans-serif; }
+.kora-app button { cursor: pointer; }
+.kora-app button:disabled { opacity: .45; cursor: not-allowed; }
+.kora-app .topbar { flex: 0 0 48px; }
+.quiet-button { background: transparent; color: var(--muted); padding: 6px 9px; border-radius: 4px; font-size: 12px; white-space: nowrap; }
+.quiet-button:hover { background: var(--panel-deep); color: var(--ink); }
+.kora-workspace { flex: 1; display: flex; min-height: 0; }
+.kora-index, .kora-outline { display: flex; flex-direction: column; background: var(--panel); min-height: 0; flex-shrink: 0; }
+.kora-index { width: 260px; border-right: 1px solid var(--line); }
+.kora-outline { width: 240px; border-left: 1px solid var(--line); }
+.kora-main { display: flex; flex-direction: column; min-width: 0; flex: 1; background: var(--paper); }
+.kora-main .editor-toolbar { flex-shrink: 0; }
+.markdown-editor { flex: 1; min-height: 0; overflow: hidden; }
+.markdown-editor .cm-editor { height: 100%; }
+.kora-tree, .kora-headings { flex: 1; overflow: auto; min-height: 0; padding: 10px 0; }
+.index-tools { display: flex; gap: 6px; padding: 10px; border-bottom: 1px solid var(--line-soft); }
+.index-tools button { background: transparent; color: var(--muted); font-size: 11px; padding: 4px; }
+.file-row { display: flex; align-items: center; gap: 7px; background: transparent; width: 100%; min-height: 32px; padding: 5px 10px; text-align: left; color: var(--muted); font-size: 12px; }
+.file-row > span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.file-row:hover, .file-row.selected { color: var(--ink); background: var(--accent-soft); }
+.tree-hint { padding: 8px 16px; font-size: 12px; color: var(--muted); line-height: 1.7; }
+.inline-error { color: var(--danger); font-size: 12px; padding: 8px; overflow-wrap: anywhere; }
+.sidebar-note { padding: 12px; border-top: 1px solid var(--line); font-size: 10px; color: var(--muted); }
+.heading-filter { background: var(--paper); border: 1px solid var(--line); margin: 12px; padding: 8px; border-radius: 4px; width: calc(100% - 24px); font-size: 12px; }
+.kora-headings button { display: block; width: 100%; text-align: left; background: transparent; padding: 7px 14px; color: var(--muted); font-size: 12px; overflow-wrap: anywhere; }
+.kora-headings button:hover { background: var(--accent-soft); color: var(--ink); }
+.welcome { margin: auto; padding: 40px; max-width: 600px; }
+.welcome-kicker { font-size: 10px; letter-spacing: .18em; color: var(--accent); }
+.welcome h1 { font-family: "Source Serif 4", Georgia, serif; font-size: 36px; font-weight: 400; margin: 16px 0; }
+.welcome p { font-size: 15px; line-height: 1.8; color: var(--muted); margin-bottom: 24px; }
+.welcome .welcome-detail { font-size: 12px; margin-top: 24px; }
+.welcome .implementation-note { font-size: 11px; border-top: 1px solid var(--line); padding-top: 14px; }
+.notice { padding: 10px 16px; display: flex; gap: 12px; align-items: center; background: var(--accent-soft); font-size: 12px; flex-shrink: 0; }
+.notice > span { flex: 1; overflow-wrap: anywhere; }
+.notice button { white-space: nowrap; background: transparent; text-decoration: underline; }
+.kora-app .statusbar { flex-shrink: 0; gap: 14px; flex-wrap: wrap; min-height: 28px; height: auto; padding-block: 5px; }
+.kora-dialog { width: min(580px, calc(100vw - 36px)); max-height: 85dvh; margin: auto; border: 1px solid var(--line); border-radius: 8px; padding: 0; color: var(--ink); background: var(--paper); box-shadow: var(--shadow); overflow: auto; }
+.kora-dialog::backdrop { background: rgb(15 20 15 / 35%); }
+.kora-dialog > header { padding: 18px 22px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--line); }
+.kora-dialog h2 { font-size: 17px; font-weight: 500; margin: 0; }
+.kora-dialog header button { background: transparent; font-size: 22px; }
+.kora-dialog p { color: var(--muted); font-size: 12px; line-height: 1.7; }
+.kora-dialog input:not([type=checkbox]):not([type=range]), .kora-dialog select { width: 100%; padding: 9px; background: var(--panel); border: 1px solid var(--line); border-radius: 4px; color: var(--ink); }
+.settings-form, .search-form, .create-form, .recovery-list { padding: 20px 24px; }
+.settings-form label, .create-form label { display: grid; gap: 8px; margin: 18px 0; font-size: 13px; }
+.settings-form label.check-setting { display: flex; align-items: center; }
+.search-form > label { display: flex; gap: 8px; margin: 12px 0; font-size: 12px; }
+.search-items button, .recovery-list button { display: flex; flex-direction: column; gap: 6px; text-align: left; background: transparent; width: 100%; padding: 12px 4px; border-bottom: 1px solid var(--line-soft); }
+.search-items button:hover, .recovery-list button:hover { background: var(--accent-soft); }
+.search-items strong { overflow-wrap: anywhere; font-size: 13px; font-weight: 500; }
+.search-items small, .recovery-list span { font-size: 11px; color: var(--muted); overflow-wrap: anywhere; }
+.command-list { padding: 12px; }
+.command-list button { display: block; width: 100%; padding: 12px; text-align: left; background: transparent; border-radius: 4px; }
+.command-list button:hover { background: var(--accent-soft); }
+.reading-preview { padding: 24px 32px; font: 17px/1.8 "Source Serif 4", Georgia, serif; overflow-wrap: anywhere; }
+.reading-preview p { font: inherit; color: var(--ink); }
+.reading-preview .preview-note { font: 11px/1.6 "DM Sans", sans-serif; color: var(--muted); }
+.reading-preview h1, .reading-preview h2, .reading-preview h3 { font-family: inherit; font-weight: 600; margin: 1.2em 0 .6em; }
+.reading-preview h1 { font-size: 28px; } .reading-preview h2 { font-size: 23px; } .reading-preview h3 { font-size: 20px; }
+.reading-preview ul { list-style: disc; padding-left: 24px; } .reading-preview ol { list-style: decimal; padding-left: 24px; }
+.reading-preview blockquote { border-left: 2px solid var(--accent); padding-left: 18px; color: var(--muted); }
+.reading-preview pre { background: var(--panel); padding: 12px; overflow: auto; font-size: 12px; }
+.reading-preview table { border-collapse: collapse; font-size: 13px; display: block; overflow: auto; }
+.reading-preview td, .reading-preview th { border: 1px solid var(--line); padding: 6px 10px; }
+.preview-link { text-decoration: underline; color: var(--accent); }
+@media (max-width: 1050px) { .kora-outline { width: 190px; } .kora-index { width: 215px; } .topbar .breadcrumb { display: none; } }
+@media (max-width: 760px) { .kora-outline { display: none; } .kora-index { width: 180px; } .topbar .brand { width: auto; } .topbar .quiet-button { font-size: 11px; padding: 4px; } .topbar kbd { display: none; } .welcome { padding: 20px; } .notice { flex-wrap: wrap; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; } }

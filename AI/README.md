@@ -2,6 +2,31 @@
 
 This folder contains the master context and comprehensive documentation for Kora development.
 
+## Resume here — 2026-10-08
+
+The current objective is a personal Windows app using the owner's existing OneDrive Markdown folder, including a single 300,000+ word file. AI and plugins are future additions. No desktop or persistence implementation was added in this documentation pass.
+
+For each new work session:
+1. Read KORA_MASTER_CONTEXT for principles and its current priority checkpoint.
+2. Read CURRENT_STATE for what exists, verification status, and the exact next action.
+3. Read the active milestone in ROADMAP, then DESKTOP_PLAN for desktop/editor work.
+4. Consult DECISIONS before changing a consequential choice; inspect relevant code before implementation.
+
+| Document | Owns |
+|---|---|
+| [KORA_MASTER_CONTEXT.md](KORA_MASTER_CONTEXT.md) | Enduring product principles |
+| [CURRENT_STATE.md](CURRENT_STATE.md) | Actual implementation, evidence, current handoff |
+| [ROADMAP.md](ROADMAP.md) | Milestones, dependencies, completion gates, time horizons |
+| [DESKTOP_PLAN.md](DESKTOP_PLAN.md) | Proposed desktop/editor boundaries, safety, evaluation, open questions |
+| [FUTURE_IDEAS.md](FUTURE_IDEAS.md) | Deferred plugin consolidation and thought-assistance ideas |
+| [DECISIONS.md](DECISIONS.md) | Requirements, proposals, accepted choices, superseded choices |
+| [ARCHITECTURE.md](ARCHITECTURE.md) | Current code organization, clearly separated from planned design |
+| [CHANGELOG.md](CHANGELOG.md) | Dated changes, not the active task list |
+
+Keep this small set authoritative. Historical session notes are context, not current instructions. Add a focused spec only when a feature needs detail that does not fit these documents; link it here. Do not create duplicate roadmaps per session.
+
+At the end of a session update CURRENT_STATE, relevant decisions/architecture, and CHANGELOG. Record implemented-but-unverified work honestly. Tests/builds/launches require owner authorization when not already given; documentation checklists do not grant it.
+
 ## Quick Start for AI Agents & Developers
 
 **New to Kora?** Read in this order:
@@ -28,7 +53,7 @@ This folder contains the master context and comprehensive documentation for Kora
 
 5. **[ROADMAP.md](./ROADMAP.md)** (15 min)
    - What's planned next
-   - Phased development timeline
+   - Progression milestones and nonbinding time horizons
    - Dependencies between features
 
 6. **[CHANGELOG.md](./CHANGELOG.md)** (2 min)
@@ -38,7 +63,7 @@ This folder contains the master context and comprehensive documentation for Kora
 ## For Specific Tasks
 
 ### Planning a feature
-→ Read: KORA_MASTER_CONTEXT (sections 38-43) + ROADMAP.md
+→ Read: KORA_MASTER_CONTEXT (current checkpoint and sections 38-43) + ROADMAP.md; DESKTOP_PLAN.md for M1–M3
 
 ### Making an architectural decision
 → Read: DECISIONS.md + KORA_MASTER_CONTEXT (sections 9, 37)
@@ -96,10 +121,10 @@ This folder contains the master context and comprehensive documentation for Kora
 - Planning a feature set
 
 **Key sections**:
-- NOW - Current priorities
-- NEXT - Immediate phases (Oct-Nov 2026)
-- LATER - Future work
-- OUT OF SCOPE - What won't be built
+- Current checkpoint - milestone status and dependencies
+- M1–M3 - feasibility, safe writing, daily use
+- M4–M7 - later capabilities and gates
+- Time horizons - first session through ten years, not deadlines
 
 ---
 
@@ -140,7 +165,7 @@ This folder contains the master context and comprehensive documentation for Kora
 2. **Inspect current code** to understand what's there
 3. **Identify dependencies** - what else might break?
 4. **Make the smallest sensible change** (not a rewrite)
-5. **Test appropriately** - Does it work? Does it break anything?
+5. **Verify when authorized** - Record what was checked and leave unverified behavior explicit
 6. **Explain what changed** - Plain English, important concepts only
 7. **Update documentation** if architecture materially changed
 
@@ -179,7 +204,7 @@ If you find documentation that no longer matches the code:
 ## Questions?
 
 **"What should I do?"**
-→ Check ROADMAP.md (NOW or NEXT sections)
+→ Check CURRENT_STATE.md for the next action and ROADMAP.md for the active milestone
 
 **"Why was this decision made?"**
 → Check DECISIONS.md
@@ -209,4 +234,4 @@ Keep this in mind for every decision.
 
 ---
 
-Last updated: 2026-10-04
+Last updated: 2026-10-08

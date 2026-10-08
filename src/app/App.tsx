@@ -1,0 +1,205 @@
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { EditorView } from "@codemirror/view";
+import { openSearchPanel } from "@codemirror/search";
+import DocumentSession, { type SessionState } from "../core/document-session";
+import { errorMessage, type WorkspaceInfo } from "../core/workspace";
+import { isDesktop, workspaceAdapter as adapter } from "../platform";
+import MarkdownEditor from "../features/editor/MarkdownEditor";
+import ReadingPreview from "../features/editor/ReadingPreview";
+import FileTree from "../features/workspace/FileTree";
+import CreateDialog from "../features/workspace/CreateDialog";
+import { lastLocation, rememberLocation } from "../features/workspace/recent";
+import SettingsDialog from "../features/settings/SettingsDialog";
+import { readSettings, saveSettings, type Settings } from "../features/settings/settings";
+import SearchDialog from "../features/search/SearchDialog";
+import HistoryDialog from "../features/history/HistoryDialog";
+import useAnalysis from "../features/outline/useAnalysis";
+import Dialog from "../components/Dialog";
+import "./app.css";
+
+const empty: SessionState = { path: "", status: "saved", error: "", revision: 0, generation: 0, dirty: false, lines: 0 };
+const subscribeEmpty = () => () => {};
+type Modal = "settings" | "search" | "file" | "directory" | "history" | "commands" | null;
+
+export default function App() {
+  const [settings, setSettings] = useState(readSettings);
+  const [workspace, setWorkspace] = useState<WorkspaceInfo | null>(null);
+  const [session, setSession] = useState<DocumentSession | null>(null);
+  const sessionRef = useRef<DocumentSession | null>(null);
+  const state = useSyncExternalStore(session?.subscribe ?? subscribeEmpty, session?.getSnapshot ?? (() => empty));
+  const [modal, setModal] = useState<Modal>(null);
+  const [refresh, setRefresh] = useState(0);
+  const [busy, setBusy] = useState(false);
+  const operation = useRef(false);
+  const [message, setMessage] = useState("");
+  const [focus, setFocus] = useState(false);
+  const [filter, setFilter] = useState("");
+  const [preview, setPreview] = useState<{ text: string; firstLine: number } | null>(null);
+  const editor = useRef<EditorView | null>(null);
+  const pendingLine = useRef<number | null>(null);
+  const analysis = useAnalysis(session, state.revision);
+
+  const updateSettings = useCallback((value: Settings) => {
+    setSettings(value);
+    try { saveSettings(value); } catch { setMessage("Preferences could not be saved in this profile. Your documents are unaffected."); }
+  }, []);
+  useEffect(() => { session?.configure(settings.autoSave); }, [session, settings.autoSave]);
+  const settle = async () => {
+    const active = sessionRef.current;
+    if (!active?.getSnapshot().dirty) return true;
+    if (await active.flush()) return true;
+    setMessage("Your edits could not be saved. Resolve the conflict or export a copy before switching.");
+    return false;
+  };
+  const remember = () => {
+    const active = sessionRef.current; const view = editor.current;
+    if (workspace && active) rememberLocation(workspace.key, active.path, view ? view.state.doc.lineAt(view.state.selection.main.head).number : 1);
+  };
+  const run = async (action: () => Promise<void>) => {
+    if (operation.current) return;
+    operation.current = true; setBusy(true);
+    try { await action(); } catch (error) { setMessage(errorMessage(error)); }
+    finally { operation.current = false; setBusy(false); }
+  };
+  const jump = (line: number) => {
+    const view = editor.current; if (!view) { pendingLine.current = line; return; }
+    const position = view.state.doc.line(Math.max(1, Math.min(line, view.state.doc.lines))).from;
+    view.dispatch({ selection: { anchor: position }, effects: EditorView.scrollIntoView(position, { y: "start" }) }); view.focus();
+  };
+  const openDocument = (path: string, line?: number) => void run(async () => {
+    if (sessionRef.current?.path === path) { if (line) jump(line); return; }
+    if (!await settle()) return;
+    remember();
+    const next = new DocumentSession(adapter, path, await adapter.read(path));
+    sessionRef.current?.dispose(); sessionRef.current = next;
+    pendingLine.current = line ?? null; setSession(next); setMessage("");
+  });
+  const chooseFolder = () => void run(async () => {
+    if (!await settle()) return;
+    remember();
+    const selected = await adapter.choose(); if (!selected) return;
+    sessionRef.current?.dispose(); sessionRef.current = null; setSession(null);
+    setWorkspace(selected); setRefresh(value => value + 1); setMessage("");
+    const previous = lastLocation(selected.key);
+    if (previous) {
+      try {
+        const next = new DocumentSession(adapter, previous.path, await adapter.read(previous.path));
+        sessionRef.current = next; pendingLine.current = previous.line; setSession(next);
+      } catch { setMessage("Workspace opened. The previously used file is unavailable; choose another file from the Index."); }
+    }
+  });
+  const reload = () => void run(async () => {
+    const active = sessionRef.current; if (!active) return;
+    await active.pauseWrites();
+    if (active.getSnapshot().dirty && !window.confirm("Discard the editor's unsaved changes and reload the disk version? Export a copy first if you need both versions.")) return;
+    const next = new DocumentSession(adapter, active.path, await adapter.read(active.path));
+    active.dispose(); sessionRef.current = next; setSession(next); setMessage("");
+  });
+  const exportCopy = () => {
+    const active = sessionRef.current; if (!active) return;
+    const url = URL.createObjectURL(new Blob([active.serialize()], { type: "text/markdown;charset=utf-8" }));
+    const link = document.createElement("a"); link.href = url; link.download = active.path.split("/").pop()!.replace(/\.(md|markdown)$/i, "-recovery.md"); link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    setMessage("Recovery download requested. Confirm it reached your downloads before discarding edits.");
+  };
+  const showPreview = () => {
+    if (!session) return;
+    const doc = session.text;
+    const anchor = editor.current?.state.selection.main.head ?? 0;
+    const first = doc.lineAt(Math.min(anchor, doc.length));
+    const last = doc.line(Math.min(doc.lines, first.number + 200));
+    setPreview({ firstLine: first.number, text: doc.sliceString(first.from, Math.min(last.to, first.from + 30000)) });
+  };
+  useEffect(() => {
+    if (!workspace || !session) return;
+    const savePosition = () => {
+      const view = editor.current;
+      rememberLocation(workspace.key, session.path, view ? view.state.doc.lineAt(view.state.selection.main.head).number : 1);
+    };
+    const timer = window.setInterval(savePosition, 15000);
+    window.addEventListener("pagehide", savePosition);
+    return () => { clearInterval(timer); window.removeEventListener("pagehide", savePosition); };
+  }, [workspace, session]);
+  useEffect(() => {
+    const beforeUnload = (event: BeforeUnloadEvent) => { if (sessionRef.current?.getSnapshot().dirty) { event.preventDefault(); event.returnValue = ""; } };
+    const onFocus = () => { void sessionRef.current?.inspectExternal(); };
+    window.addEventListener("beforeunload", beforeUnload); window.addEventListener("focus", onFocus);
+    return () => { window.removeEventListener("beforeunload", beforeUnload); window.removeEventListener("focus", onFocus); };
+  }, []);
+  useEffect(() => {
+    if (!isDesktop) return;
+    let canceled = false; let unlisten: (() => void) | undefined;
+    void import("@tauri-apps/api/window").then(async ({ getCurrentWindow }) => {
+      const current = getCurrentWindow();
+      const stop = await current.onCloseRequested(async event => {
+        if (!sessionRef.current?.getSnapshot().dirty) return;
+        event.preventDefault();
+        if (await sessionRef.current.flush()) await current.destroy();
+        else setMessage("Kora stayed open because saving failed. Resolve the conflict or export your changes.");
+      });
+      if (canceled) stop(); else unlisten = stop;
+    }).catch(e => setMessage(`Desktop close protection could not start: ${errorMessage(e)}`));
+    return () => { canceled = true; unlisten?.(); };
+  }, []);
+  const actions = useRef({ chooseFolder, openDocument }); actions.current = { chooseFolder, openDocument };
+  useEffect(() => {
+    const handler = (event: KeyboardEvent) => {
+      if (event.key === "Escape") { setModal(null); setPreview(null); setFocus(false); }
+      if (!event.ctrlKey && !event.metaKey) return;
+      const key = event.key.toLowerCase();
+      if (key === "s") { event.preventDefault(); void sessionRef.current?.save(); }
+      if (key === "o") { event.preventDefault(); actions.current.chooseFolder(); }
+      if (key === "k") { event.preventDefault(); setModal("commands"); }
+      if (key === "p") { event.preventDefault(); if (workspace) setModal("search"); }
+      if (key === "n") { event.preventDefault(); if (workspace) setModal("file"); }
+      if (key === "f" && event.shiftKey) { event.preventDefault(); setFocus(value => !value); }
+    };
+    window.addEventListener("keydown", handler); return () => window.removeEventListener("keydown", handler);
+  }, [workspace]);
+
+  const headings = analysis.headings.filter(item => item.title.toLocaleLowerCase().includes(filter.toLocaleLowerCase()));
+  const commands = [
+    { label: "Open workspace folder", action: chooseFolder },
+    { label: "Save document", action: () => { void session?.save(); }, disabled: !session },
+    { label: "New Markdown file", action: () => setModal("file"), disabled: !workspace },
+    { label: "Search workspace", action: () => setModal("search"), disabled: !workspace },
+    { label: "Writing preferences", action: () => setModal("settings") },
+    { label: "Toggle focus mode", action: () => setFocus(value => !value) },
+    { label: "Recovery copies", action: () => setModal("history"), disabled: !session },
+    { label: "Export current text", action: exportCopy, disabled: !session },
+    { label: "Preview from cursor", action: showPreview, disabled: !session },
+  ];
+  return <div className={`kora-app ${settings.theme === "dark" ? "theme-dark" : ""}`}>
+    <header className="topbar">
+      <div className="brand"><span className="brand-mark">K</span>Kora</div>
+      <button className="workspace-switcher" disabled={busy} onClick={chooseFolder} title="Open folder (Ctrl+O)">{workspace?.name ?? "Open folder"} ▾</button>
+      <div className="breadcrumb"><strong>{session?.path ?? "A place to think"}</strong></div>
+      <div className="topbar-actions">
+        <button className="quiet-button" disabled={!workspace || busy} onClick={() => setModal("search")}>Search <kbd>Ctrl P</kbd></button>
+        <button className="quiet-button" onClick={() => setModal("commands")} title="Commands (Ctrl+K)">Commands</button>
+        <button className="quiet-button" onClick={() => setModal("settings")}>Settings</button>
+      </div>
+    </header>
+    {(message || state.error) && <div className="notice" role="status"><span>{state.error || message}</span>{session && <><button disabled={busy} onClick={reload}>Reload disk</button><button onClick={exportCopy}>Export copy</button></>}{!state.error && <button aria-label="Dismiss" onClick={() => setMessage("")}>×</button>}</div>}
+    <div className="kora-workspace">
+      {!focus && settings.indexOpen && <aside className="kora-index">
+        <div className="panel-header"><div><span className="panel-eyebrow">Workspace</span><strong>Index</strong></div><button className="quiet-button" onClick={() => updateSettings({ ...settings, indexOpen: false })} aria-label="Hide Index">×</button></div>
+        <div className="index-tools"><button disabled={!workspace || busy} onClick={() => setModal("file")}>+ File</button><button disabled={!workspace || busy} onClick={() => setModal("directory")}>+ Folder</button><button disabled={!workspace || busy} onClick={() => { setRefresh(n => n + 1); void session?.inspectExternal(); }}>Refresh</button></div>
+        <div className="kora-tree">{workspace ? <FileTree key={workspace.key} adapter={adapter} selected={session?.path ?? ""} refresh={refresh} locked={busy} onOpen={openDocument} /> : <p className="tree-hint">Your existing folders and Markdown files appear here after you open a workspace.</p>}</div>
+        <div className="sidebar-note">{adapter.mode === "desktop" ? "Local Markdown workspace" : "Browser folder access"}</div>
+      </aside>}
+      <main className="kora-main">
+        <div className="editor-toolbar"><div className="view-tabs"><button onClick={() => updateSettings({ ...settings, indexOpen: !settings.indexOpen })}>Index</button><button onClick={() => updateSettings({ ...settings, outlineOpen: !settings.outlineOpen })}>Outline</button></div><div className="document-actions"><button className="quiet-button" disabled={!session} onClick={showPreview}>Preview</button><button className="quiet-button" disabled={!session} onClick={() => { if (editor.current) openSearchPanel(editor.current); }}>Find</button><button className="quiet-button" disabled={!session || busy} onClick={() => setModal("history")}>Recovery</button><button className="quiet-button" disabled={!session || !state.dirty || busy} onClick={() => void session?.save()}>Save</button><button className="quiet-button" onClick={() => setFocus(value => !value)}>{focus ? "Exit focus" : "Focus"}</button></div></div>
+        {session ? <MarkdownEditor session={session} settings={settings} generation={state.generation} locked={busy} onReady={view => { editor.current = view; if (view && pendingLine.current !== null) { const line = pendingLine.current; pendingLine.current = null; jump(line); } }} /> : <div className="welcome"><span className="welcome-kicker">YOUR WORDS, YOUR FILES</span><h1>A place to think.</h1><p>Open your Markdown folder and continue writing where you left off. Your files stay in their original location.</p><button className="primary" disabled={busy} onClick={chooseFolder}>{busy ? "Opening…" : "Open a folder"}</button><p className="welcome-detail">Source editing · Outline · Local recovery<br />No account or AI required.</p><p className="implementation-note">Early implementation. Saving and recovery have not yet been tested. Start with a copy of your writing folder.</p></div>}
+        <footer className="statusbar"><span>{busy ? "Working…" : session ? ({ saved: "Saved to local file", dirty: "Unsaved changes", saving: "Saving…", error: "Save needs attention", conflict: "External change detected", "read-only": "Read-only" } as const)[state.status] : "No document open"}</span><span>{session ? `${analysis.words.toLocaleString()} words · ${state.lines.toLocaleString()} lines` : "Markdown"}</span><span>{session?.format.newline === "\r\n" ? "CRLF" : session?.format.newline === "\r" ? "CR" : "LF"} · UTF-8</span><span>{settings.autoSave ? "Autosave on" : "Manual save"}</span></footer>
+      </main>
+      {!focus && settings.outlineOpen && <aside className="kora-outline"><div className="panel-header"><div><span className="panel-eyebrow">This document</span><strong>Outline</strong></div><button className="quiet-button" onClick={() => updateSettings({ ...settings, outlineOpen: false })} aria-label="Hide Outline">×</button></div><input className="heading-filter" aria-label="Filter headings" value={filter} placeholder="Filter headings…" onChange={e => setFilter(e.target.value)} /><div className="kora-headings">{headings.slice(0, 500).map(item => <button key={item.line} onClick={() => jump(item.line)} style={{ paddingLeft: 14 + (item.depth - 1) * 12 }}>{item.title}</button>)}{!headings.length && <p className="tree-hint">Markdown headings form your document's outline.</p>}{(headings.length > 500 || analysis.truncated) && <p className="tree-hint">Showing up to 500 matching headings. Filter to narrow the list.</p>}</div><div className="sidebar-note">{analysis.headings.length} headings · updated after a pause</div></aside>}
+    </div>
+    {modal === "settings" && <SettingsDialog settings={settings} onChange={updateSettings} onClose={() => setModal(null)} />}
+    {preview && <ReadingPreview {...preview} onClose={() => setPreview(null)} />}
+    {modal === "search" && workspace && <SearchDialog adapter={adapter} onOpen={openDocument} onClose={() => setModal(null)} />}
+    {(modal === "file" || modal === "directory") && workspace && <CreateDialog adapter={adapter} kind={modal} onCreated={path => { setRefresh(n => n + 1); if (modal === "file") openDocument(path); }} onClose={() => setModal(null)} />}
+    {modal === "history" && session && <HistoryDialog session={session} onClose={() => setModal(null)} onRestore={text => { if (state.dirty && !window.confirm("Replace unsaved editor text with this recovery copy? Export your current text first if needed.")) return; updateSettings({ ...settings, autoSave: false }); session.restore(text); setModal(null); setMessage("Recovery copy loaded. Review it, then save explicitly. Autosave is paused."); }} />}
+    {modal === "commands" && <Dialog title="Commands" onClose={() => setModal(null)}><div className="command-list">{commands.map(command => <button key={command.label} disabled={busy || command.disabled} onClick={() => { setModal(null); command.action(); }}>{command.label}</button>)}</div></Dialog>}
+  </div>;
+}

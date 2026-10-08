@@ -9,15 +9,27 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), adapted 
 ## [Unreleased]
 
 ### Planned
-- Document persistence (localStorage)
-- Real text editing capability
-- Multiple document support with persistence
-- Search implementation
-- Component extraction from App.tsx
+- See ROADMAP.md for the active milestone queue; avoid duplicating it here.
+
+## [2026-10-08]
+
+### Documentation
+- Replaced fixed-date/browser-storage-first roadmap with M0–M7 outcome-based milestones and a first-session-to-ten-year horizon.
+- Captured existing OneDrive Markdown workflow, 300,000+ word single-file requirement, customizable appearance, and direct local saving as priorities.
+- Added DESKTOP_PLAN.md with proposed Tauri/React/CodeMirror boundaries, save safety, evaluation evidence template, and open questions.
+- Added FUTURE_IDEAS.md for creator/algorithm-assisted plugin consolidation and optional daily-dump/thoughts/plans assistance.
+- Updated README, master context, current handoff, decisions, and architecture to distinguish proposed work from current source behavior.
+- Corrected architecture claims about session editing, demo search/navigation, and simulated saving.
+
+### Verification and scope
+- Documentation only; no application changes, dependency installs, tests, builds, app launches, or performance checks.
+- Tauri/CodeMirror remain proposed, not finalized or implemented. Next implementation milestone is M1.
 
 ---
 
 ## [2026-10-04]
+
+Historical entry: some original implementation descriptions and storage plans below were inaccurate or superseded. Use CURRENT_STATE and the 2026-10-08 roadmap/decisions for current guidance.
 
 ### Added
 - **Documentation Suite**: Created comprehensive project documentation
