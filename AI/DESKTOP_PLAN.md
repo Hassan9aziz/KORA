@@ -1,6 +1,6 @@
 # Desktop and large-document plan
 
-Updated: 2026-10-08. Proposed implementation; no desktop or file-writing features were implemented by this documentation change.
+Updated: 2026-10-08. This design preceded the first implementation pass. Tauri, CodeMirror, adapters, save coordination, and recovery now exist in source but are unverified. See CURRENT_STATE for actual scope and limitations, DESKTOP_SETUP for prerequisites, and VERIFICATION_PLAN for checks awaiting approval.
 
 ## User requirements
 
@@ -12,7 +12,7 @@ Updated: 2026-10-08. Proposed implementation; no desktop or file-writing feature
 
 ## Proposed technology direction
 
-Evaluate **Tauri + existing React/TypeScript interface + CodeMirror 6** first. This is a recommendation for evaluation, not a finalized owner decision or performance result.
+The first implementation uses **Tauri + React/TypeScript + CodeMirror 6** under the owner's broad implementation request. Evaluation is still outstanding; this is not a performance result or irreversible commitment.
 
 Tauri uses a system webview and Rust desktop layer. Electron bundles Chromium/Node and can keep desktop code in JavaScript/TypeScript. Both reuse the UI. Neither guarantees fast typing: the editor, workload, rendering, and background work matter.
 
@@ -91,10 +91,10 @@ Personal local operation needs no paid hosting or runtime subscription under thi
 
 | Question | Needed by | Current treatment |
 |---|---|---|
-| Accept Tauri/CodeMirror after reviewing tradeoffs? | M1 implementation | Proposed, not finalized |
+| Keep Tauri/CodeMirror after evaluation? | M1 gate | Implemented in source; evaluation outstanding |
 | Which representative copy and what feels fast enough? | M1 evaluation | Ask owner; do not modify original archive |
 | Source editing + preview acceptable initially? | Editor workflow | Proposed; custom appearance required |
-| Recovery location and retention? | M2 | Open; no invented policy |
+| Recovery location and retention? | M2 | Provisional local defaults: one draft and 20 pre-save versions; visible in Settings, owner may revise |
 | Common syntax, attachments, concurrent editing? | M2 | Preserve unknown syntax; clarify concrete cases |
 | Who needs copies/mobile? | M5 | Deferred, not blocking desktop use |
 

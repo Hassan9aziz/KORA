@@ -1,77 +1,56 @@
-# CURRENT STATE
+# Current implementation and handoff
 
-Documentation checkpoint: 2026-10-08. Runtime inventory originated 2026-10-04; source inspection during the October 8 discussion confirmed the demo data and lack of real saving. No runtime verification was performed in this documentation pass.
+Checkpoint: 2026-10-08, after the first substantial implementation pass.
 
-This describes what the repository actually does today. It is not the product vision.
+## Status
 
-## Stack
+**Implemented in source, unverified.** The owner explicitly chose implementation only and deferred tests/builds/performance checks. No TypeScript check, app build, Rust compile, browser walkthrough, or benchmark was run. This is not a verified daily-use release.
 
-* React 19 + Vite 8 + TypeScript
-* Styling: Tailwind CSS v4 import plus a large custom stylesheet in `src/index.css`
-* Almost all UI and demo data live in `src/App.tsx`
-* Package manager: pnpm
-* Origin: Figma Make scaffold (`figma-make-app` in `package.json`)
+The JavaScript dependencies were installed with pnpm and pnpm-lock.yaml updated. Rust/cargo were not found on PATH. Windows native build prerequisites have not been established; no native toolchain was installed and no installer was produced.
 
-There is no routing, no persistence layer, no document store, and no tests.
+## Source now present
 
-## WORKING
+- Tauri 2 Windows project, explicit local-window capabilities, Rust document/recovery commands, app icons, separate desktop Vite config.
+- React Index / Editor / Outline application in src/app, with the original prototype preserved in src/demo/Prototype.tsx.
+- CodeMirror Markdown editor: undo, search, folding, wrapping, line numbers, themes, fonts, writing width, and focus mode.
+- Selected-folder adapters for Tauri and Chromium File System Access. Browser folder access can be unavailable in an embedded preview; the UI explains this.
+- Lazy folder tree, file/folder creation, refresh, last-document/line metadata after reselecting a folder.
+- Document session coordinating edits, explicit save, debounced autosave, drafts, saved/dirty/error/conflict states, and flush before navigation/desktop close.
+- UTF-8 validation, BOM and uniform line-ending preservation; mixed-line-ending documents open read-only.
+- Native same-directory temporary replacement writes, content-hash conflict checks, and recovery copies in app data. Browser saves use createWritable and IndexedDB recovery.
+- One draft and up to 20 before-save copies per document; history loads a copy into the editor with autosave paused. Export-copy action requests a download; receipt is not assumed.
+- Background word count/basic ATX and Setext heading analysis, bounded Outline rendering, in-document search, bounded cancelable folder search.
+- Reading preview bounded to an excerpt from the cursor; no raw HTML, active links, or image loads.
+- Bundled fonts; desktop configuration omits Figma injected scripts and remote font dependencies.
 
-* Desktop shell: top bar, Index (left), editor (center), Outline (right)
-* Index and Outline can be hidden; edge tabs restore them
-* Focus mode hides both side panels
-* Nested Index tree with expand/collapse and selection
-* Switching selected Index items changes the center document
-* Outline navigation scrolls to heading sections on the demo manuscript (`human-condition`)
-* Light/dark theme, compact Index density, hierarchy guides
-* Keyboard: Ctrl/Cmd+K command menu, Ctrl/Cmd+P search modal, Escape closes overlays
-* `contentEditable` writing surface (session-only)
+These are source descriptions, not claims of verified behavior or measured performance.
 
-## PARTIAL / ILLUSTRATIVE
+## Active roadmap
 
-These look real in the UI but do not persist or mutate real data:
+- M0 documentation: written.
+- M1 desktop/editor feasibility: source implementation present; evaluation gate not passed.
+- M2 safe local writing: source implementation present; safety gate not passed.
+- M3 daily use: partial source implementation; no packaged release.
+- M4–M7 remain deferred except the small bounded reading preview.
 
-* Search: filters a hardcoded list of four passages
-* Create / rename: toasts only; the Index tree is a constant
-* Favorites / recent: static buttons
-* Context menu actions: open works; rename/favorites/copy/trash are toasts
-* Saving indicator: a timer after typing; nothing is written to disk or localStorage
-* Internal link callout: opens another demo document in session
-* Version history, share, and collaborator UI: prototype copy
-* Formatting toolbar: visual only
-* Outline add/expand: toasts only; outline is a hardcoded array, not derived from the document
+Tauri/CodeMirror are now the implementation direction under the owner's broad request to build the foundation, still subject to evaluation. No architecture choice guarantees Sublime-like performance.
 
-## NOT IMPLEMENTED
+## Known limits
 
-* Local files or local database
-* Autosave that survives refresh
-* Export, import, backup, recovery
-* Stable document model beyond in-memory demo IDs
-* Real editor (blocks, selection formatting, images)
-* Outline generated from document headings
-* Workspace-wide search of real content
-* Internal links as a data system
-* Collaboration, sync, accounts, AI features
+- Rust toolchain/build setup and all runtime/type/build checks remain outstanding.
+- Original data must not be the first verification target. The UI states to start with a copy.
+- Folder selection is explicit per app/browser session. The same selected folder can restore its previous file/line. Automatic startup reopening is not implemented.
+- External changes are inspected on window focus, explicit refresh, and before saves; there is no continuous native watcher yet.
+- Rechecking before replacement narrows but cannot eliminate races with arbitrary outside editors/OneDrive. No cross-app compare-and-swap or merge protocol is claimed.
+- Browser recovery can be lost if site data/profile is cleared. Native recovery is local, not encrypted or independently backed up. Retention is a provisional implementation default visible in Settings, not a long-term owner policy.
+- Browser creation APIs cannot guarantee exclusive creation against another process. Native creation uses create_new. No destructive delete or rename UI is implemented yet.
+- Source editor preserves supported textual content; unsupported encodings are rejected. Rich visual editing, full attachment handling, backlinks, and stable identity across renames are deferred.
+- Search reads saved content, caps traversal/results, and can skip unreadable files. It is not a persistent index. Outline parsing is intentionally basic; frontmatter/setext edge cases need review.
+- The worker reduces UI work but full text is serialized after a pause for analysis/saving. Large-file speed and memory are unmeasured.
+- No plugins, AI, accounts, Kora cloud sync, or mobile packaging. See FUTURE_IDEAS.
 
-## Important mismatch
+## Next action
 
-The UI says "Saved locally" / "All changes saved in this session". That is not true after a refresh. Writing is lost when the page reloads.
+When the owner authorizes checks, establish Windows Rust/MSVC/WebView2 prerequisites, check TypeScript and desktop builds, then exercise save/recovery/conflicts with temporary files and a generated 300,000+ word file. Follow DESKTOP_SETUP.md and VERIFICATION_PLAN.md. Fix failures before calling M1/M2 complete or using the original archive.
 
-Priority order in the master context still applies: reliable local writing first, then editor, then document model.
-
-## Active handoff — 2026-10-08
-
-**Completed this session:** Documentation only. Replaced the dated browser-storage-first roadmap with progression milestones M0–M7, recorded the desktop/large-file plan, and preserved deferred ideas. App code was not changed; no tests, builds, launches, or performance checks were run.
-
-**Current milestone:** M0 documentation written. M1 desktop and large-document feasibility is next and has not started.
-
-**Requirements captured:** Direct access to an existing Markdown folder in OneDrive; personal Windows desktop use; customizable appearance; single files of 300,000+ words; preserve portable text and responsiveness. No mandatory hosting or AI. The user welcomes discussion/questions.
-
-**Proposed, not finalized:** Tauri desktop shell and CodeMirror 6 editor, retaining React and the existing visual structure. No installation or benchmark evidence exists. Electron remains an alternative if evaluation gives a reason to prefer it.
-
-**Next concrete action:** Review M1 and DESKTOP_PLAN with the owner, resolve the proposed shell/editor direction, and inspect development prerequisites before the smallest desktop/editor slice. Arrange a representative copy/generated workload when evaluation is authorized. A private folder path is not required to build a folder picker.
-
-**Open decisions:** Initial source-editing/preview experience, acceptable measured performance, recovery location/retention, relevant Markdown extensions and external-edit behavior. Ask at the milestone where each matters; none blocks documenting the plan.
-
-**Deferred:** Plugins and creator/algorithm-assisted consolidation; daily-dump/thoughts/plans assistance and AI; mobile, sharing, and a Kora sync service. See FUTURE_IDEAS and roadmap dependencies.
-
-**Evidence discipline:** Source-present does not mean runtime-verified. Future checks need authorization when not already given. Record file/build/machine context and results rather than calling a feature complete because its UI exists.
+Until then, further code work must remain labeled unverified. No approval for tests or builds can be inferred from the permission to install dependencies.

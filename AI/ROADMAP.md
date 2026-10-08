@@ -21,9 +21,9 @@ The owner controls when tests, builds, app launches, and performance checks run.
 | Milestone | Status | Dependency |
 |---|---|---|
 | M0: Direction and progression documentation | Written 2026-10-08 | Owner may refine choices |
-| M1: Desktop and large-document feasibility | Planned; next implementation work | Prerequisites and representative workload |
-| M2: Safe local Markdown writing | Planned | M1 |
-| M3: Personal daily-use release | Planned | M2 |
+| M1: Desktop and large-document feasibility | Source implemented, unverified; evaluation next | Native prerequisites and authorized checks |
+| M2: Safe local Markdown writing | Source implemented, unverified; gate not passed | M1 and save/recovery verification |
+| M3: Personal daily-use release | Partial source implementation; no packaged release | M2 |
 | M4: Better writing and knowledge navigation | Deferred | Stable daily use |
 | M5: Private distribution and portability | Deferred | Safe install/update and recovery |
 | M6: Extensibility and plugin consolidation | Deferred | Stable core and extension boundaries |

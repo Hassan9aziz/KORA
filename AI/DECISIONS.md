@@ -4,11 +4,11 @@ This document records important architectural and product decisions made during 
 
 ## 2026-10-08 — Current requirements and proposed direction
 
-This section supersedes older planning text below where explicitly identified. It does not claim implementation.
+This section supersedes older planning text below where explicitly identified. Status distinguishes source implementation from runtime verification; none of the new implementation has been checked yet.
 
 ### D-2026-10-08-01: Existing Markdown files are the source of truth
 
-**Status:** Owner requirement; not implemented.
+**Status:** Owner requirement; implemented in source, unverified.
 
 Open a user-selected local folder, including OneDrive folders, and save directly to ordinary Markdown files. Keep writing accessible from other editors and separate from app installation. Browser storage is not the primary document store. Settings and rebuildable indexes may use separate storage later.
 
@@ -22,7 +22,7 @@ A single file can exceed 300,000 words. Evaluate real editing before expanding f
 
 ### D-2026-10-08-03: Tauri + React + CodeMirror 6
 
-**Status:** Assistant proposal awaiting owner direction and evaluation; not finalized.
+**Status:** Adopted for the first implementation under the owner's broad request; source exists, evaluation and native build outstanding. Reversible direction, not a performance promise.
 
 Retain React/UI, evaluate Tauri for a smaller desktop distribution, and evaluate CodeMirror 6 for large-document source editing. Electron remains a viable alternative. Tauri introduces Rust/build tooling and does not guarantee lower memory or faster typing.
 

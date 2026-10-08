@@ -91,7 +91,7 @@ export default function App() {
   const reload = () => void run(async () => {
     const active = sessionRef.current; if (!active) return;
     await active.pauseWrites();
-    if (active.getSnapshot().dirty && !window.confirm("Discard the editor's unsaved changes and reload the disk version? Export a copy first if you need both versions.")) return;
+    if (active.getSnapshot().dirty && !window.confirm("Discard the editor's unsaved changes and reload the disk version? Export a copy first if you need both versions.")) { active.configure(settings.autoSave); return; }
     const next = new DocumentSession(adapter, active.path, await adapter.read(active.path));
     active.dispose(); sessionRef.current = next; setSession(next); setMessage("");
   });
@@ -134,8 +134,12 @@ export default function App() {
       const stop = await current.onCloseRequested(async event => {
         if (!sessionRef.current?.getSnapshot().dirty) return;
         event.preventDefault();
-        if (await sessionRef.current.flush()) await current.destroy();
-        else setMessage("Kora stayed open because saving failed. Resolve the conflict or export your changes.");
+        setBusy(true);
+        try {
+          if (await sessionRef.current.flush()) await current.destroy();
+          else setMessage("Kora stayed open because saving failed. Resolve the conflict or export your changes.");
+        } catch (error) { setMessage(errorMessage(error)); }
+        finally { setBusy(false); }
       });
       if (canceled) stop(); else unlisten = stop;
     }).catch(e => setMessage(`Desktop close protection could not start: ${errorMessage(e)}`));

@@ -4,7 +4,7 @@ This folder contains the master context and comprehensive documentation for Kora
 
 ## Resume here — 2026-10-08
 
-The current objective is a personal Windows app using the owner's existing OneDrive Markdown folder, including a single 300,000+ word file. AI and plugins are future additions. No desktop or persistence implementation was added in this documentation pass.
+The current objective is a personal Windows app using the owner's existing OneDrive Markdown folder, including a single 300,000+ word file. AI and plugins are future additions. The desktop/editor/persistence foundation is now implemented in source but unverified; the owner deferred tests and builds. Start with CURRENT_STATE.
 
 For each new work session:
 1. Read KORA_MASTER_CONTEXT for principles and its current priority checkpoint.
@@ -22,6 +22,8 @@ For each new work session:
 | [DECISIONS.md](DECISIONS.md) | Requirements, proposals, accepted choices, superseded choices |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | Current code organization, clearly separated from planned design |
 | [CHANGELOG.md](CHANGELOG.md) | Dated changes, not the active task list |
+| [DESKTOP_SETUP.md](DESKTOP_SETUP.md) | Prerequisites, launch/package commands, storage locations |
+| [VERIFICATION_PLAN.md](VERIFICATION_PLAN.md) | Checks awaiting explicit authorization, no implied results |
 
 Keep this small set authoritative. Historical session notes are context, not current instructions. Add a focused spec only when a feature needs detail that does not fit these documents; link it here. Do not create duplicate roadmaps per session.
 

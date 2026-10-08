@@ -4,6 +4,7 @@
   "version": "1.0.0",
   "type": "module",
   "scripts": {
+    "check:types": "tsc --noEmit",
     "desktop": "tauri dev",
     "desktop:package": "tauri build",
     "dev:desktop": "vite --config vite.desktop.config.ts",

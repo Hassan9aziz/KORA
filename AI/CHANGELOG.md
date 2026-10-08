@@ -13,6 +13,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), adapted 
 
 ## [2026-10-08]
 
+### First implementation pass (after documentation)
+- Added Tauri project, explicit command capabilities, selected-root Rust file operations, recovery storage, and isolated desktop Vite configuration.
+- Added CodeMirror editor, document-session save coordination, Tauri/browser adapters, lazy folder navigation, creation, search, worker-based outline/counts, recovery UI, bounded reading preview, settings, and last-location metadata.
+- Preserved the original prototype in src/demo/Prototype.tsx and retained the Index/Editor/Outline layout in the working source shell.
+- Bundled fonts and added icons; installed JavaScript dependencies and updated pnpm lockfile.
+- Added setup and future verification instructions; refreshed architecture/current state.
+- **Unverified:** Owner declined checks for this pass. No tests, TypeScript check, build, Rust compile, runtime walkthrough, or benchmark. Rust toolchain missing on PATH; no installer produced. No original writing folder was accessed or changed.
+
 ### Documentation
 - Replaced fixed-date/browser-storage-first roadmap with M0–M7 outcome-based milestones and a first-session-to-ten-year horizon.
 - Captured existing OneDrive Markdown workflow, 300,000+ word single-file requirement, customizable appearance, and direct local saving as priorities.
@@ -21,7 +29,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), adapted 
 - Updated README, master context, current handoff, decisions, and architecture to distinguish proposed work from current source behavior.
 - Corrected architecture claims about session editing, demo search/navigation, and simulated saving.
 
-### Verification and scope
+### Earlier documentation-only scope
 - Documentation only; no application changes, dependency installs, tests, builds, app launches, or performance checks.
 - Tauri/CodeMirror remain proposed, not finalized or implemented. Next implementation milestone is M1.
 

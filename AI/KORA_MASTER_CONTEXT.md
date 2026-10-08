@@ -10,7 +10,7 @@ The immediate owner requirement is personal Windows desktop writing directly in 
 
 Follow AI/ROADMAP.md for progression and AI/CURRENT_STATE.md for evidence and next actions. M1 evaluates desktop/large-file feasibility; M2 delivers safe local writing; M3 delivers daily-use launch and usability. Safe saving and recovery are part of the first usable release, not something to postpone until after advanced features.
 
-Tauri with React and CodeMirror 6 is proposed, not finalized or implemented. See AI/DESKTOP_PLAN.md and AI/DECISIONS.md. Direct Markdown files supersede earlier browser-storage-first plans for writing. Browser preferences/caches are distinct from source documents.
+The first substantial implementation uses Tauri with React and CodeMirror 6. It remains unverified and subject to evaluation; no benchmark or native build has been run. See AI/CURRENT_STATE.md, AI/DESKTOP_PLAN.md, and AI/DECISIONS.md. Direct Markdown files supersede earlier browser-storage-first plans for writing. Browser preferences/caches are distinct from source documents.
 
 AI and plugins remain deferred. Plugin consolidation suggestions and daily-dump/thoughts/plans assistance are additions, recorded in AI/FUTURE_IDEAS.md. The ten-year horizon is durable ownership and useful writing, not a promise to ship every possible feature.
 
