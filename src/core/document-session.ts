@@ -1,116 +1,301 @@
-import { Text } from "@codemirror/state";
-import { decodeDocument, type TextFormat } from "./text-format";
-import { errorMessage, type FileSnapshot, type WorkspaceAdapter } from "./workspace";
+import { Text } from "@codemirror/state"
 
-export type SaveStatus = "saved" | "dirty" | "saving" | "error" | "conflict" | "read-only";
-export interface SessionState { path: string; status: SaveStatus; error: string; revision: number; generation: number; dirty: boolean; lines: number }
+import { decodeDocument, type TextFormat } from "./text-format"
+
+import {
+  errorMessage,
+  type FileSnapshot,
+  type WorkspaceAdapter,
+} from "./workspace"
+
+export type SaveStatus = "saved" | "dirty" | "saving" | "error" | "conflict" | "read-only"
+
+export interface SessionState {
+  path: string
+  status: SaveStatus
+  error: string
+  revision: number
+  generation: number
+  dirty: boolean
+  lines: number
+}
 
 /** Owns one file's edits and write order. Independent of React and desktop APIs. */
-export default class DocumentSession {
-  private listeners = new Set<() => void>();
-  private document: Text;
-  readonly format: TextFormat;
-  private original: string;
-  private diskVersion: string;
-  private savedRevision = 0;
-  private timer: ReturnType<typeof setTimeout> | undefined;
-  private pending: Promise<boolean> | null = null;
-  private autoSave = true;
-  private disposed = false;
-  private state: SessionState;
 
-  constructor(readonly adapter: WorkspaceAdapter, readonly path: string, snapshot: FileSnapshot) {
-    const { body, format } = decodeDocument(snapshot.text);
-    this.format = format;
-    this.original = snapshot.text;
-    this.document = Text.of(body.split(/\r\n|\r|\n/));
-    this.diskVersion = snapshot.version;
-    this.state = { path, status: format.mixed ? "read-only" : "saved", error: format.mixed ? "Mixed line endings: opened read-only to preserve the file exactly. Normalize a copy in your previous editor if you want to edit it here." : "", revision: 0, generation: 0, dirty: false, lines: this.document.lines };
+export default class DocumentSession {
+  private listeners = new Set<() => void>()
+
+  private document: Text
+
+  readonly format: TextFormat
+
+  private original: string
+
+  private diskVersion: string
+
+  private savedRevision = 0
+
+  private timer: ReturnType<typeof setTimeout> | undefined
+
+  private pending: Promise<boolean> | null = null
+
+  private draftPending: Promise<unknown> = Promise.resolve()
+
+  private inspecting = false
+
+  private autoSave = true
+
+  private disposed = false
+
+  private state: SessionState
+
+  constructor(
+    readonly adapter: WorkspaceAdapter,
+    readonly path: string,
+    snapshot: FileSnapshot,
+  ) {
+    const { body, format } = decodeDocument(snapshot.text)
+
+    this.format = format
+
+    this.original = snapshot.text
+
+    this.document = Text.of(body.split(/\r\n|\r|\n/))
+
+    this.diskVersion = snapshot.version
+
+    this.state = {
+      path,
+      status: format.mixed ? "read-only" : "saved",
+      error: format.mixed
+        ? "Mixed line endings: opened read-only to preserve the file exactly. Normalize a copy in your previous editor if you want to edit it here."
+        : "",
+      revision: 0,
+      generation: 0,
+      dirty: false,
+      lines: this.document.lines,
+    }
   }
-  subscribe = (listener: () => void) => { this.listeners.add(listener); return () => { this.listeners.delete(listener); }; };
-  getSnapshot = () => this.state;
-  get text() { return this.document; }
-  get readOnly() { return this.format.mixed; }
-  serialize() { return this.readOnly ? this.original : `${this.format.bom ? "\uFEFF" : ""}${this.document.toString().replace(/\n/g, this.format.newline)}`; }
+
+  subscribe = (listener: () => void) => {
+    this.listeners.add(listener)
+    return () => {
+      this.listeners.delete(listener)
+    }
+  }
+
+  getSnapshot = () => this.state
+
+  get text() {
+    return this.document
+  }
+
+  get version() {
+    return this.diskVersion
+  }
+
+  get readOnly() {
+    return this.format.mixed
+  }
+
+  serialize() {
+    return this.readOnly
+      ? this.original
+      : `${
+          this.format.bom ? "\uFEFF" : ""
+        }${this.document.toString().replace(/\n/g, this.format.newline)}`
+  }
+
   private publish(patch: Partial<SessionState>) {
-    this.state = { ...this.state, ...patch };
-    if (!this.disposed) this.listeners.forEach(listener => listener());
+    this.state = { ...this.state, ...patch }
+
+    if (!this.disposed) this.listeners.forEach((listener) => listener())
   }
-  configure(autoSave: boolean) { this.autoSave = autoSave; this.schedule(); }
+
+  configure(autoSave: boolean) {
+    this.autoSave = autoSave
+    this.schedule()
+  }
+
   edit(text: Text) {
-    if (this.readOnly || this.disposed) return;
-    this.document = text;
-    const blocked = this.state.status === "conflict" || this.state.status === "error";
-    this.publish({ revision: this.state.revision + 1, dirty: true, lines: text.lines, ...(!blocked ? { status: "dirty" as const, error: "" } : {}) });
-    this.schedule();
+    if (this.readOnly || this.disposed) return
+
+    this.document = text
+
+    const blocked =
+      this.state.status === "conflict" || this.state.status === "error"
+
+    this.publish({
+      revision: this.state.revision + 1,
+      dirty: true,
+      lines: text.lines,
+      ...(!blocked ? { status: "dirty" as const, error: "" } : {}),
+    })
+
+    this.schedule()
   }
+
   private schedule() {
-    clearTimeout(this.timer);
-    if (!this.state.dirty || this.disposed) return;
+    clearTimeout(this.timer)
+
+    if (!this.state.dirty || this.disposed) return
+
     this.timer = setTimeout(() => {
-      if (this.autoSave && this.state.status !== "conflict" && this.state.status !== "error") void this.save();
-      else void this.adapter.draft(this.path, this.serialize()).catch(error => this.publish({ error: `Recovery could not be written: ${errorMessage(error)}. Export a copy before closing.` }));
-    }, 1800);
+      if (
+        this.autoSave &&
+        this.state.status !== "conflict" &&
+        this.state.status !== "error"
+      )
+        void this.save()
+      else
+        void this.writeDraft(this.serialize()).catch((error) =>
+          this.publish({
+            error: `Recovery could not be written: ${errorMessage(error)}. Export a copy before closing.`,
+          }),
+        )
+    }, 1800)
   }
+
+  private writeDraft(text: string) {
+    const next = this.draftPending.then(() =>
+      this.adapter.draft(this.path, text),
+    )
+
+    this.draftPending = next.catch(() => {})
+
+    return next
+  }
+
   /** Never races another save; edits made during a write remain dirty afterwards. */
+
   save = async (): Promise<boolean> => {
-    clearTimeout(this.timer);
-    if (this.pending) { const ok = await this.pending; return ok && this.state.dirty ? this.save() : ok; }
-    if (!this.state.dirty || this.readOnly) return true;
-    if (this.state.status === "conflict") return false;
-    const revision = this.state.revision;
-    const text = this.serialize();
-    this.publish({ status: "saving", error: "" });
+    clearTimeout(this.timer)
+
+    if (this.pending) {
+      const ok = await this.pending
+      return ok && this.state.dirty ? this.save() : ok
+    }
+
+    if (!this.state.dirty || this.readOnly) return true
+
+    if (this.state.status === "conflict") return false
+
+    const revision = this.state.revision
+
+    const text = this.serialize()
+
+    this.publish({ status: "saving", error: "" })
+
     const operation = async () => {
       try {
-        await this.adapter.draft(this.path, text);
-        this.diskVersion = await this.adapter.write(this.path, text, this.diskVersion);
-        this.savedRevision = revision;
-        const dirty = this.state.revision !== this.savedRevision;
-        this.publish({ status: dirty ? "dirty" : "saved", dirty });
-        return true;
+        await this.writeDraft(text)
+
+        this.diskVersion = await this.adapter.write(
+          this.path,
+          text,
+          this.diskVersion,
+        )
+
+        this.savedRevision = revision
+
+        const dirty = this.state.revision !== this.savedRevision
+
+        this.publish({ status: dirty ? "dirty" : "saved", dirty })
+
+        return true
       } catch (error) {
-        const message = errorMessage(error);
-        this.publish({ status: message.includes("CONFLICT:") ? "conflict" : "error", error: message, dirty: true });
-        return false;
+        const message = errorMessage(error)
+
+        this.publish({
+          status: message.includes("CONFLICT:") ? "conflict" : "error",
+          error: message,
+          dirty: true,
+        })
+
+        return false
       } finally {
-        this.pending = null;
-        if (this.state.dirty && this.state.status === "dirty") this.schedule();
+        this.pending = null
+
+        if (this.state.dirty && this.state.status === "dirty") this.schedule()
       }
-    };
-    this.pending = operation();
-    return this.pending;
-  };
-  /** For navigation/close: do not release the session while newer edits remain. */
-  flush = async (): Promise<boolean> => {
-    while (this.state.dirty) {
-      if (!await this.save()) return false;
     }
-    return true;
-  };
+
+    this.pending = operation()
+
+    return this.pending
+  }
+
+  /** For navigation/close: do not release the session while newer edits remain. */
+
+  flush = async (): Promise<boolean> => {
+    if (this.pending && !(await this.pending)) return false
+
+    while (this.state.dirty) {
+      if (!(await this.save())) return false
+    }
+
+    await this.draftPending
+
+    return true
+  }
+
   async pauseWrites() {
-    clearTimeout(this.timer);
-    if (this.pending) await this.pending;
-    clearTimeout(this.timer);
+    clearTimeout(this.timer)
+
+    if (this.pending) await this.pending
+
+    await this.draftPending
+
+    clearTimeout(this.timer)
   }
+
   async inspectExternal() {
-    if (this.disposed || this.pending) return;
-    const expected = this.diskVersion;
+    if (this.disposed || this.pending || this.inspecting) return
+
+    this.inspecting = true
+
+    const expected = this.diskVersion
+
     try {
-      const snapshot = await this.adapter.read(this.path);
-      if (this.disposed || this.pending || this.diskVersion !== expected) return;
+      const snapshot = await this.adapter.read(this.path)
+
+      if (this.disposed || this.pending || this.diskVersion !== expected) return
+
       if (snapshot.version !== expected) {
-        clearTimeout(this.timer);
-        this.publish({ status: "conflict", error: "This file changed outside Kora. Reload the disk version, or export your current text before reloading." });
+        clearTimeout(this.timer)
+
+        this.publish({
+          status: "conflict",
+          error:
+            "This file changed outside Kora. Reload the disk version, or export your current text before reloading.",
+        })
       }
-    } catch (error) { if (!this.disposed) this.publish({ status: "error", error: `Cannot read the file: ${errorMessage(error)}` }); }
+    } catch (error) {
+      if (!this.disposed)
+        this.publish({
+          status: "error",
+          error: `Cannot read the file: ${errorMessage(error)}`,
+        })
+    } finally {
+      this.inspecting = false
+    }
   }
+
   restore(text: string) {
-    if (this.readOnly) throw new Error("This document is read-only.");
-    const decoded = decodeDocument(text);
-    this.autoSave = false;
-    this.edit(Text.of(decoded.body.split(/\r\n|\r|\n/)));
-    this.publish({ generation: this.state.generation + 1 });
+    if (this.readOnly) throw new Error("This document is read-only.")
+
+    const decoded = decodeDocument(text)
+
+    this.autoSave = false
+
+    this.edit(Text.of(decoded.body.split(/\r\n|\r|\n/)))
+
+    this.publish({ generation: this.state.generation + 1 })
   }
-  dispose() { this.disposed = true; clearTimeout(this.timer); this.listeners.clear(); }
+
+  dispose() {
+    this.disposed = true
+    clearTimeout(this.timer)
+    this.listeners.clear()
+  }
 }

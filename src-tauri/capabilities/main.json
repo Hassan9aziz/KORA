@@ -5,7 +5,7 @@
   "windows": ["main"],
   "permissions": [
     "core:event:default", "core:window:allow-close", "core:window:allow-destroy",
-    "allow-choose-workspace", "allow-list-directory", "allow-read-document", "allow-write-document",
-    "allow-create-document", "allow-create-directory", "allow-save-draft", "allow-list-revisions", "allow-read-revision"
+    "allow-choose-workspace", "allow-recent-workspaces", "allow-reopen-workspace", "allow-forget-workspace", "allow-export-document-copy", "allow-list-directory", "allow-read-document", "allow-write-document",
+    "allow-create-document", "allow-create-directory", "allow-save-draft", "allow-list-revisions", "allow-read-revision", "allow-rename-document"
   ]
 }
