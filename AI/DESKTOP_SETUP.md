@@ -1,6 +1,6 @@
 # Desktop setup and launch
 
-Checkpoint: 2026-10-08. Instructions only; no native build or app launch has been performed.
+Checkpoint: 2026-10-09. Frontend checks, Windows release compilation, and NSIS packaging passed. No installer execution or app launch has been performed.
 
 ## Already prepared
 
@@ -8,19 +8,33 @@ Checkpoint: 2026-10-08. Instructions only; no native build or app launch has bee
 - Tauri Rust project, Windows packaging config, icons, restricted local-window capabilities.
 - Separate desktop Vite config and bundled fonts.
 
-## Still needed on this machine
+## Installed on this machine
 
-Rust/cargo were not on PATH during implementation. Before native development, install the Windows prerequisites described by [Tauri](https://tauri.app/start/prerequisites/): Rust with the MSVC toolchain, Microsoft C++ build tools/Windows SDK, and WebView2 runtime. Node and pnpm are already available. Exact native prerequisites still need inspection; do not assume every build component is absent or reinstall existing components blindly.
+Node 24.21.0, pnpm 10.34.3, and Rust/cargo 1.99.0 are now installed. Rust uses stable-x86_64-pc-windows-msvc. Visual Studio 2022 Community C++ tools, Windows SDKs, and WebView2 are present. These tools successfully compiled and packaged Kora. The repository's .mise.toml still specifies Node 22; frontend checks passed with Node 22 and subsequently TypeScript/desktop frontend passed with the owner's Node 24 installation.
 
-The owner permits dependency installation but has explicitly deferred tests/builds/launches. Installing prerequisites does not authorize running the app or compiler checks.
+The owner authorized the first compile/build verification step on 2026-10-09. Runtime walkthroughs and performance checks remain outstanding.
 
-## Commands once checks/launches are authorized
+## Verified frontend commands in the current checkout
 
-Run from `F:\MY PROJECTS\KORA`:
+Current path: `Z:\KORA repo ipc stf\KORA`. During initial setup, Node was 20.18.0, pnpm was absent from PATH, and bundled Corepack failed signature validation. Temporary npm-exec tooling enabled the first checks before the owner installed the current tools. The default pnpm install hit a symlink permission error on Z:; a local C: store and hoisted copied dependencies succeeded without changing the lockfile.
 
 ```powershell
-pnpm install
-pnpm desktop
+npm exec --yes --package=node@22 --package=pnpm@10.34.3 -- pnpm install --frozen-lockfile --store-dir "$env:LOCALAPPDATA/kora-pnpm-store" --node-linker=hoisted --package-import-method=copy
+npm exec --yes --package=node@22 --package=pnpm@10.34.3 -- pnpm check:types
+npm exec --yes --package=node@22 --package=pnpm@10.34.3 -- pnpm build
+npm exec --yes --package=node@22 --package=pnpm@10.34.3 -- pnpm build:desktop
+```
+
+All three checks exited 0 with Node 22.23.3, pnpm 10.34.3, and Vite 8.0.5. The browser build reported a large-chunk warning; this is not a runtime performance measurement. Both builds write `dist`, so run them sequentially. After Rust installation, the same npm-exec prefix can run `pnpm desktop:package`.
+
+## Native build and development commands
+
+Run from the current repository root. Use a C: build target: the initial native compilation on Z: failed with Windows error 112 (no space), even though Z: reported free capacity. The C: retry succeeded.
+
+```powershell
+cd "Z:\KORA repo ipc stf\KORA"
+$env:CARGO_TARGET_DIR = Join-Path $env:LOCALAPPDATA 'Kora/build-target'
+pnpm.cmd desktop
 ```
 
 The desktop command starts its own loopback Vite instance on port 8444, separate from the existing Figma/browser server on 8443. Do not start duplicate servers on the same port.
@@ -28,10 +42,11 @@ The desktop command starts its own loopback Vite instance on port 8444, separate
 For a Windows installer:
 
 ```powershell
-pnpm desktop:package
+$env:CARGO_TARGET_DIR = Join-Path $env:LOCALAPPDATA 'Kora/build-target'
+pnpm.cmd desktop:package
 ```
 
-Expected Tauri bundle output is under `src-tauri/target/release/bundle/`. This is an unsigned private development package unless signing is configured later; no installer currently exists. No public hosting/store upload is part of these commands.
+The environment variable applies to the current terminal session. The successful build produced `%LOCALAPPDATA%\Kora\build-target\release\kora.exe` and `%LOCALAPPDATA%\Kora\build-target\release\bundle\nsis\Kora_0.1.0_x64-setup.exe` (2.68 MiB). This is an unsigned private development package; installation, launch, saving, and recovery remain unverified. No public hosting/store upload is part of these commands.
 
 ## Browser folder access
 

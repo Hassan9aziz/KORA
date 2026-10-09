@@ -11,6 +11,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), adapted 
 ### Planned
 - See ROADMAP.md for the active milestone queue; avoid duplicating it here.
 
+## [2026-10-09]
+
+- Restored dependencies from the unchanged lockfile using temporary Node 22/pnpm tooling and a local-store workaround for Z: symlink permissions.
+- Authorized TypeScript, browser production build, and desktop frontend build all passed without application code changes.
+- Owner installed Node 24.21.0, pnpm 10.34.3, and Rust/cargo 1.99.0 (MSVC); TypeScript and desktop frontend passed with the installed tools.
+- Successfully compiled the Windows release executable and packaged a 2.68 MiB NSIS installer. Used a local C: Cargo target after Z: returned a no-space error. Retained the generated Cargo.lock and Tauri command permission manifests; no application code fixes were needed.
+- Installer execution, app launch, runtime safety, and large-document performance remain unverified.
+- Updated the handoff and setup instructions with results and reproducible commands.
+
 ## [2026-10-08]
 
 ### First implementation pass (after documentation)
