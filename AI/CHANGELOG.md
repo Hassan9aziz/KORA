@@ -11,6 +11,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), adapted 
 ### Planned
 - See ROADMAP.md for the active milestone queue; avoid duplicating it here.
 
+## [2026-10-09]
+
+### Source implementation, unverified
+- Added a differing-draft recovery prompt before editing newly opened files, including explicit review/export/continue actions and session-level guards.
+- Moved workspace content matching to a disposable worker, canceling pending work on query changes or dialog closure; excerpts now include the matching passage.
+- Reduced browser recovery-history memory retention to metadata plus individually selected content; recovery IDs remain scoped to their document/workspace.
+- Scoped outline workers/results to document sessions to prevent stale headings after switching files.
+- No tests, builds, compiler checks, launches, or performance measurements; the owner's previous restriction remains active.
+
 ## [2026-10-08]
 
 ### First implementation pass (after documentation)

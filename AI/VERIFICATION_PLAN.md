@@ -19,6 +19,8 @@ No checks below have been executed. The owner explicitly requested implementatio
 - Conflict before/during save preserves editor changes and exposes reload/export actions.
 - Reload during outstanding writing does not dispose a session while it writes.
 - Recovery opens the correct workspace/file after restart/reselection; same-named folders cannot cross-contaminate copies.
+- A differing recovery draft is offered before editing; identical drafts do not prompt. Continuing with disk leaves the draft available until a later edit replaces it. A newer external disk edit is never described as older merely because a draft exists.
+- Session edit/save guards hold while the recovery choice is pending, including shortcuts. Unsupported/read-only text can export a draft without silently converting the original.
 - Restore pauses autosave; original disk content is unchanged until explicit save.
 - Retention is bounded; browser quota/permission failures are visible.
 - Native traversal/symlink boundaries and permission capabilities reject out-of-scope operations.
@@ -35,6 +37,8 @@ The worker and virtualized editor are design choices, not a passed benchmark. Ag
 - Folder picker and dialogs work in the native window and supported standalone browser.
 - Last location and settings recover after reopening/reselection.
 - Keyboard, focus mode, small-window layout, screen-reader labels, and dark theme.
+- Changing or closing workspace search terminates worker matching, drops stale results, and releases pending promises. Worker failures are not reported as unreadable files.
+- Switching documents clears old outline headings immediately; canceled workers cannot publish into a new session.
 - Reading preview does not run HTML, navigate links, or request remote images.
 - No false saved status, misleading active prototype buttons, network-required fonts, or unacknowledged conflicts.
 - Packaging/updating preserves the external writing folder.

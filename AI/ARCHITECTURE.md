@@ -1,6 +1,6 @@
 # Kora architecture
 
-Updated: 2026-10-08. This is the implemented source layout, not runtime verification.
+Updated: 2026-10-09. This is the implemented source layout, not runtime verification.
 
 ## Structure
 
@@ -18,9 +18,9 @@ Updated: 2026-10-08. This is the implemented source layout, not runtime verifica
 | src/features/editor | CodeMirror source editor and bounded Markdown preview |
 | src/features/workspace | Lazy tree, creation UI, last-location metadata |
 | src/features/outline | Debounced worker analysis and hook |
-| src/features/search | Cancelable sequential folder/content search |
+| src/features/search | Sequential folder/file reads with query-scoped worker matching and cancellation |
 | src/features/settings | Validated preferences and controls |
-| src/features/history | Recovery list and load-into-editor flow |
+| src/features/history | Recovery list, differing-draft prompt on open, load-into-editor flow |
 | src/components/Dialog.tsx | Native HTML dialog with modal focus behavior |
 | src/demo/Prototype.tsx | Preserved original demonstration; not mounted by the live app |
 | src-tauri/src/workspace.rs | Selected-root boundaries, reading/listing, content hashes |
@@ -32,6 +32,8 @@ Updated: 2026-10-08. This is the implemented source layout, not runtime verifica
 ## Data flow
 
 User-selected Markdown folder → adapter read → DocumentSession → CodeMirror Text model.
+
+DocumentSession.open also checks the latest recovery draft before exposing the session for editing. A differing draft sets a session guard until the user resolves it. The UI offers export, loading with autosave paused, or continuing with disk content. Browser history lists retain metadata and load individual bodies by scoped ID rather than retaining twenty whole documents.
 
 Editor updates hand a persistent Text value to the session, without serializing the whole document on every keystroke. A save snapshots the current revision, writes recovery, checks disk content version, and writes through the adapter. Later edits remain dirty. Navigation/desktop close flush outstanding edits and stay open on failure.
 

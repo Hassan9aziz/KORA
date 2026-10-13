@@ -63,6 +63,7 @@
 .reading-preview table { border-collapse: collapse; font-size: 13px; display: block; overflow: auto; }
 .reading-preview td, .reading-preview th { border: 1px solid var(--line); padding: 6px 10px; }
 .preview-link { text-decoration: underline; color: var(--accent); }
+.recovery-excerpt { max-height: 220px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; background: var(--panel); padding: 12px; font: 12px/1.7 Consolas, monospace; }
 @media (max-width: 1050px) { .kora-outline { width: 190px; } .kora-index { width: 215px; } .topbar .breadcrumb { display: none; } }
 @media (max-width: 760px) { .kora-outline { display: none; } .kora-index { width: 180px; } .topbar .brand { width: auto; } .topbar .quiet-button { font-size: 11px; padding: 4px; } .topbar kbd { display: none; } .welcome { padding: 20px; } .notice { flex-wrap: wrap; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; } }

@@ -13,11 +13,12 @@ import SettingsDialog from "../features/settings/SettingsDialog";
 import { readSettings, saveSettings, type Settings } from "../features/settings/settings";
 import SearchDialog from "../features/search/SearchDialog";
 import HistoryDialog from "../features/history/HistoryDialog";
+import RecoveryPrompt from "../features/history/RecoveryPrompt";
 import useAnalysis from "../features/outline/useAnalysis";
 import Dialog from "../components/Dialog";
 import "./app.css";
 
-const empty: SessionState = { path: "", status: "saved", error: "", revision: 0, generation: 0, dirty: false, lines: 0 };
+const empty: SessionState = { path: "", status: "saved", error: "", revision: 0, generation: 0, dirty: false, lines: 0, recoveryPending: false };
 const subscribeEmpty = () => () => {};
 type Modal = "settings" | "search" | "file" | "directory" | "history" | "commands" | null;
 
@@ -70,7 +71,7 @@ export default function App() {
     if (sessionRef.current?.path === path) { if (line) jump(line); return; }
     if (!await settle()) return;
     remember();
-    const next = new DocumentSession(adapter, path, await adapter.read(path));
+    const next = await DocumentSession.open(adapter, path);
     sessionRef.current?.dispose(); sessionRef.current = next;
     pendingLine.current = line ?? null; setSession(next); setMessage("");
   });
@@ -83,7 +84,7 @@ export default function App() {
     const previous = lastLocation(selected.key);
     if (previous) {
       try {
-        const next = new DocumentSession(adapter, previous.path, await adapter.read(previous.path));
+        const next = await DocumentSession.open(adapter, previous.path);
         sessionRef.current = next; pendingLine.current = previous.line; setSession(next);
       } catch { setMessage("Workspace opened. The previously used file is unavailable; choose another file from the Index."); }
     }
@@ -92,16 +93,17 @@ export default function App() {
     const active = sessionRef.current; if (!active) return;
     await active.pauseWrites();
     if (active.getSnapshot().dirty && !window.confirm("Discard the editor's unsaved changes and reload the disk version? Export a copy first if you need both versions.")) { active.configure(settings.autoSave); return; }
-    const next = new DocumentSession(adapter, active.path, await adapter.read(active.path));
+    const next = await DocumentSession.open(adapter, active.path);
     active.dispose(); sessionRef.current = next; setSession(next); setMessage("");
   });
-  const exportCopy = () => {
+  const exportText = (text: string) => {
     const active = sessionRef.current; if (!active) return;
-    const url = URL.createObjectURL(new Blob([active.serialize()], { type: "text/markdown;charset=utf-8" }));
+    const url = URL.createObjectURL(new Blob([text], { type: "text/markdown;charset=utf-8" }));
     const link = document.createElement("a"); link.href = url; link.download = active.path.split("/").pop()!.replace(/\.(md|markdown)$/i, "-recovery.md"); link.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
     setMessage("Recovery download requested. Confirm it reached your downloads before discarding edits.");
   };
+  const exportCopy = () => { if (sessionRef.current) exportText(sessionRef.current.serialize()); };
   const showPreview = () => {
     if (!session) return;
     const doc = session.text;
@@ -148,6 +150,7 @@ export default function App() {
   const actions = useRef({ chooseFolder, openDocument }); actions.current = { chooseFolder, openDocument };
   useEffect(() => {
     const handler = (event: KeyboardEvent) => {
+      if (sessionRef.current?.getSnapshot().recoveryPending) return;
       if (event.key === "Escape") { setModal(null); setPreview(null); setFocus(false); }
       if (!event.ctrlKey && !event.metaKey) return;
       const key = event.key.toLowerCase();
@@ -194,12 +197,16 @@ export default function App() {
       </aside>}
       <main className="kora-main">
         <div className="editor-toolbar"><div className="view-tabs"><button onClick={() => updateSettings({ ...settings, indexOpen: !settings.indexOpen })}>Index</button><button onClick={() => updateSettings({ ...settings, outlineOpen: !settings.outlineOpen })}>Outline</button></div><div className="document-actions"><button className="quiet-button" disabled={!session} onClick={showPreview}>Preview</button><button className="quiet-button" disabled={!session} onClick={() => { if (editor.current) openSearchPanel(editor.current); }}>Find</button><button className="quiet-button" disabled={!session || busy} onClick={() => setModal("history")}>Recovery</button><button className="quiet-button" disabled={!session || !state.dirty || busy} onClick={() => void session?.save()}>Save</button><button className="quiet-button" onClick={() => setFocus(value => !value)}>{focus ? "Exit focus" : "Focus"}</button></div></div>
-        {session ? <MarkdownEditor session={session} settings={settings} generation={state.generation} locked={busy} onReady={view => { editor.current = view; if (view && pendingLine.current !== null) { const line = pendingLine.current; pendingLine.current = null; jump(line); } }} /> : <div className="welcome"><span className="welcome-kicker">YOUR WORDS, YOUR FILES</span><h1>A place to think.</h1><p>Open your Markdown folder and continue writing where you left off. Your files stay in their original location.</p><button className="primary" disabled={busy} onClick={chooseFolder}>{busy ? "Opening…" : "Open a folder"}</button><p className="welcome-detail">Source editing · Outline · Local recovery<br />No account or AI required.</p><p className="implementation-note">Early implementation. Saving and recovery have not yet been tested. Start with a copy of your writing folder.</p></div>}
+        {session ? <MarkdownEditor session={session} settings={settings} generation={state.generation} locked={busy || state.recoveryPending} onReady={view => { editor.current = view; if (view && pendingLine.current !== null) { const line = pendingLine.current; pendingLine.current = null; jump(line); } }} /> : <div className="welcome"><span className="welcome-kicker">YOUR WORDS, YOUR FILES</span><h1>A place to think.</h1><p>Open your Markdown folder and continue writing where you left off. Your files stay in their original location.</p><button className="primary" disabled={busy} onClick={chooseFolder}>{busy ? "Opening…" : "Open a folder"}</button><p className="welcome-detail">Source editing · Outline · Local recovery<br />No account or AI required.</p><p className="implementation-note">Early implementation. Saving and recovery have not yet been tested. Start with a copy of your writing folder.</p></div>}
         <footer className="statusbar"><span>{busy ? "Working…" : session ? ({ saved: "Saved to local file", dirty: "Unsaved changes", saving: "Saving…", error: "Save needs attention", conflict: "External change detected", "read-only": "Read-only" } as const)[state.status] : "No document open"}</span><span>{session ? `${analysis.words.toLocaleString()} words · ${state.lines.toLocaleString()} lines` : "Markdown"}</span><span>{session?.format.newline === "\r\n" ? "CRLF" : session?.format.newline === "\r" ? "CR" : "LF"} · UTF-8</span><span>{settings.autoSave ? "Autosave on" : "Manual save"}</span></footer>
       </main>
       {!focus && settings.outlineOpen && <aside className="kora-outline"><div className="panel-header"><div><span className="panel-eyebrow">This document</span><strong>Outline</strong></div><button className="quiet-button" onClick={() => updateSettings({ ...settings, outlineOpen: false })} aria-label="Hide Outline">×</button></div><input className="heading-filter" aria-label="Filter headings" value={filter} placeholder="Filter headings…" onChange={e => setFilter(e.target.value)} /><div className="kora-headings">{headings.slice(0, 500).map(item => <button key={item.line} onClick={() => jump(item.line)} style={{ paddingLeft: 14 + (item.depth - 1) * 12 }}>{item.title}</button>)}{!headings.length && <p className="tree-hint">Markdown headings form your document's outline.</p>}{(headings.length > 500 || analysis.truncated) && <p className="tree-hint">Showing up to 500 matching headings. Filter to narrow the list.</p>}</div><div className="sidebar-note">{analysis.headings.length} headings · updated after a pause</div></aside>}
     </div>
     {modal === "settings" && <SettingsDialog settings={settings} onChange={updateSettings} onClose={() => setModal(null)} />}
+    {session && state.recoveryPending && <RecoveryPrompt session={session} onExport={exportText} onResolve={useDraft => {
+      session.resolveRecovery(useDraft);
+      if (useDraft) { updateSettings({ ...settings, autoSave: false }); setMessage("Draft loaded. Review it, then save explicitly. Autosave is paused."); }
+    }} />}
     {preview && <ReadingPreview {...preview} onClose={() => setPreview(null)} />}
     {modal === "search" && workspace && <SearchDialog adapter={adapter} onOpen={openDocument} onClose={() => setModal(null)} />}
     {(modal === "file" || modal === "directory") && workspace && <CreateDialog adapter={adapter} kind={modal} onCreated={path => { setRefresh(n => n + 1); if (modal === "file") openDocument(path); }} onClose={() => setModal(null)} />}

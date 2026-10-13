@@ -3,7 +3,7 @@ import { decodeDocument, type TextFormat } from "./text-format";
 import { errorMessage, type FileSnapshot, type WorkspaceAdapter } from "./workspace";
 
 export type SaveStatus = "saved" | "dirty" | "saving" | "error" | "conflict" | "read-only";
-export interface SessionState { path: string; status: SaveStatus; error: string; revision: number; generation: number; dirty: boolean; lines: number }
+export interface SessionState { path: string; status: SaveStatus; error: string; revision: number; generation: number; dirty: boolean; lines: number; recoveryPending: boolean }
 
 /** Owns one file's edits and write order. Independent of React and desktop APIs. */
 export default class DocumentSession {
@@ -18,6 +18,22 @@ export default class DocumentSession {
   private autoSave = true;
   private disposed = false;
   private state: SessionState;
+  private draftToReview: { text: string; date: number } | null = null;
+
+  /** Read recovery before allowing edits to replace the latest crash draft. */
+  static async open(adapter: WorkspaceAdapter, path: string): Promise<DocumentSession> {
+    const snapshot = await adapter.read(path);
+    const session = new DocumentSession(adapter, path, snapshot);
+    const latest = (await adapter.revisions(path)).filter(item => item.kind === "draft").sort((a, b) => b.date - a.date)[0];
+    if (latest) {
+      const text = await adapter.revision(path, latest.id);
+      if (text !== snapshot.text) {
+        session.draftToReview = { text, date: latest.date };
+        session.state = { ...session.state, recoveryPending: true };
+      }
+    }
+    return session;
+  }
 
   constructor(readonly adapter: WorkspaceAdapter, readonly path: string, snapshot: FileSnapshot) {
     const { body, format } = decodeDocument(snapshot.text);
@@ -25,12 +41,13 @@ export default class DocumentSession {
     this.original = snapshot.text;
     this.document = Text.of(body.split(/\r\n|\r|\n/));
     this.diskVersion = snapshot.version;
-    this.state = { path, status: format.mixed ? "read-only" : "saved", error: format.mixed ? "Mixed line endings: opened read-only to preserve the file exactly. Normalize a copy in your previous editor if you want to edit it here." : "", revision: 0, generation: 0, dirty: false, lines: this.document.lines };
+    this.state = { path, status: format.mixed ? "read-only" : "saved", error: format.mixed ? "Mixed line endings: opened read-only to preserve the file exactly. Normalize a copy in your previous editor if you want to edit it here." : "", revision: 0, generation: 0, dirty: false, lines: this.document.lines, recoveryPending: false };
   }
   subscribe = (listener: () => void) => { this.listeners.add(listener); return () => { this.listeners.delete(listener); }; };
   getSnapshot = () => this.state;
   get text() { return this.document; }
   get readOnly() { return this.format.mixed; }
+  get recoveryDraft() { return this.draftToReview; }
   serialize() { return this.readOnly ? this.original : `${this.format.bom ? "\uFEFF" : ""}${this.document.toString().replace(/\n/g, this.format.newline)}`; }
   private publish(patch: Partial<SessionState>) {
     this.state = { ...this.state, ...patch };
@@ -38,7 +55,7 @@ export default class DocumentSession {
   }
   configure(autoSave: boolean) { this.autoSave = autoSave; this.schedule(); }
   edit(text: Text) {
-    if (this.readOnly || this.disposed) return;
+    if (this.readOnly || this.disposed || this.state.recoveryPending) return;
     this.document = text;
     const blocked = this.state.status === "conflict" || this.state.status === "error";
     this.publish({ revision: this.state.revision + 1, dirty: true, lines: text.lines, ...(!blocked ? { status: "dirty" as const, error: "" } : {}) });
@@ -46,7 +63,7 @@ export default class DocumentSession {
   }
   private schedule() {
     clearTimeout(this.timer);
-    if (!this.state.dirty || this.disposed) return;
+    if (!this.state.dirty || this.disposed || this.state.recoveryPending) return;
     this.timer = setTimeout(() => {
       if (this.autoSave && this.state.status !== "conflict" && this.state.status !== "error") void this.save();
       else void this.adapter.draft(this.path, this.serialize()).catch(error => this.publish({ error: `Recovery could not be written: ${errorMessage(error)}. Export a copy before closing.` }));
@@ -55,6 +72,7 @@ export default class DocumentSession {
   /** Never races another save; edits made during a write remain dirty afterwards. */
   save = async (): Promise<boolean> => {
     clearTimeout(this.timer);
+    if (this.state.recoveryPending) return false;
     if (this.pending) { const ok = await this.pending; return ok && this.state.dirty ? this.save() : ok; }
     if (!this.state.dirty || this.readOnly) return true;
     if (this.state.status === "conflict") return false;
@@ -111,6 +129,14 @@ export default class DocumentSession {
     this.autoSave = false;
     this.edit(Text.of(decoded.body.split(/\r\n|\r|\n/)));
     this.publish({ generation: this.state.generation + 1 });
+  }
+  resolveRecovery(useDraft: boolean) {
+    const draft = this.draftToReview;
+    if (useDraft && this.readOnly) throw new Error("Export the draft; this document is read-only.");
+    if (useDraft && draft) decodeDocument(draft.text); // Validate before releasing the guard.
+    this.draftToReview = null;
+    this.publish({ recoveryPending: false });
+    if (useDraft && draft) this.restore(draft.text);
   }
   dispose() { this.disposed = true; clearTimeout(this.timer); this.listeners.clear(); }
 }

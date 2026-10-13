@@ -1,6 +1,6 @@
 # Current implementation and handoff
 
-Checkpoint: 2026-10-08, after the first substantial implementation pass.
+Checkpoint: 2026-10-09, after the recovery and background-search implementation pass.
 
 ## Status
 
@@ -9,6 +9,11 @@ Checkpoint: 2026-10-08, after the first substantial implementation pass.
 The JavaScript dependencies were installed with pnpm and pnpm-lock.yaml updated. Rust/cargo were not found on PATH. Windows native build prerequisites have not been established; no native toolchain was installed and no installer was produced.
 
 ## Source now present
+
+- On file open, compare the latest recovery draft with disk content. A differing draft prompts review before edits can replace it; restoring pauses autosave. A difference alone does not claim the draft is newer than disk.
+- Workspace content matching runs in a query-scoped worker; changing the query or closing search terminates it. Unreadable files are distinguished from worker failures.
+- Browser recovery history retains metadata instead of all backup texts, and reads a selected copy by ID with workspace/document ownership checks.
+- Outline workers are scoped to the document session; a newly opened file does not display the preceding document's headings while analysis catches up.
 
 - Tauri 2 Windows project, explicit local-window capabilities, Rust document/recovery commands, app icons, separate desktop Vite config.
 - React Index / Editor / Outline application in src/app, with the original prototype preserved in src/demo/Prototype.tsx.
@@ -45,7 +50,7 @@ Tauri/CodeMirror are now the implementation direction under the owner's broad re
 - Browser recovery can be lost if site data/profile is cleared. Native recovery is local, not encrypted or independently backed up. Retention is a provisional implementation default visible in Settings, not a long-term owner policy.
 - Browser creation APIs cannot guarantee exclusive creation against another process. Native creation uses create_new. No destructive delete or rename UI is implemented yet.
 - Source editor preserves supported textual content; unsupported encodings are rejected. Rich visual editing, full attachment handling, backlinks, and stable identity across renames are deferred.
-- Search reads saved content, caps traversal/results, and can skip unreadable files. It is not a persistent index. Outline parsing is intentionally basic; frontmatter/setext edge cases need review.
+- Search reads saved content, matches in a background worker, caps traversal/results, and can skip unreadable files. Text still crosses the worker boundary; it is not a persistent index. Outline parsing is intentionally basic; frontmatter/setext edge cases need review.
 - The worker reduces UI work but full text is serialized after a pause for analysis/saving. Large-file speed and memory are unmeasured.
 - No plugins, AI, accounts, Kora cloud sync, or mobile packaging. See FUTURE_IDEAS.
 

@@ -1,5 +1,5 @@
 import { markdownPath, relativePath, type Entry, type WorkspaceAdapter, type WorkspaceInfo } from "../core/workspace";
-import { getRevisions, storeRevision } from "./recovery";
+import { getRevision, getRevisions, storeRevision } from "./recovery";
 
 // Narrow declarations keep the platform-specific File System Access API here.
 interface LocalFile { kind: "file"; name: string; getFile(): Promise<File>; createWritable(): Promise<{ write(data: string): Promise<void>; close(): Promise<void>; abort(): Promise<void> }> }
@@ -110,8 +110,6 @@ export default class BrowserWorkspace implements WorkspaceAdapter {
   }
   async revisions(path: string) { return (await getRevisions(this.key(path))).map(({ id, date, kind }) => ({ id, date, kind })); }
   async revision(path: string, id: string) {
-    const item = (await getRevisions(this.key(path))).find(r => r.id === id);
-    if (!item) throw new Error("Recovery copy not found.");
-    return item.text;
+    return getRevision(this.key(path), id);
   }
 }
