@@ -1,6 +1,6 @@
-# Verification queue — awaiting owner authorization
+# Verification queue
 
-No checks below have been executed. The owner explicitly requested implementation only on 2026-10-08. This file records future work and is not approval to run it.
+On 2026-10-09 the owner authorized the proposed first verification step, superseding the earlier implementation-only restriction for compile/build checks. TypeScript, browser build, desktop frontend build, native release compilation, and NSIS packaging passed. Native build artifacts use a C: target after a Z: storage failure. Installation, launch, runtime, and performance checks below have not been executed. See CURRENT_STATE.md for evidence.
 
 ## 1. Compile and package
 

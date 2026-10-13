@@ -1,12 +1,16 @@
 # Current implementation and handoff
 
-Checkpoint: 2026-10-09, after the recovery and background-search implementation pass.
+Checkpoint: 2026-10-09, after the recovery and background-search implementation pass and successful Windows release compilation and installer packaging.
 
 ## Status
 
-**Implemented in source, unverified.** The owner explicitly chose implementation only and deferred tests/builds/performance checks. No TypeScript check, app build, Rust compile, browser walkthrough, or benchmark was run. This is not a verified daily-use release.
+**Frontend and native builds passed; runtime behavior unverified.** On 2026-10-09 the owner authorized the proposed first verification step. TypeScript, browser production build, desktop frontend build, Rust release compilation, and NSIS installer packaging passed. Save/recovery walkthroughs, installation/launch checks, and performance benchmarks remain outstanding. This is not a verified daily-use release.
 
-The JavaScript dependencies were installed with pnpm and pnpm-lock.yaml updated. Rust/cargo were not found on PATH. Windows native build prerequisites have not been established; no native toolchain was installed and no installer was produced.
+Dependencies were restored from the unchanged pnpm lockfile. Initial frontend checks used temporary Node 22.23.3. The owner then installed Node 24.21.0, pnpm 10.34.3, and Rust/cargo 1.99.0 with stable-x86_64-pc-windows-msvc. TypeScript and the desktop frontend passed again with Node 24. Visual Studio 2022 Community C++ tools, Windows SDKs, and WebView2 are present. Cargo generated src-tauri/Cargo.lock for reproducible native dependency resolution.
+
+Verification evidence: `pnpm check:types`, `pnpm build`, and `pnpm build:desktop` each exited 0 using the temporary tools. Browser build emitted a chunk-size warning (main JavaScript approximately 927 kB minified / 306 kB gzip); no performance conclusion follows. See DESKTOP_SETUP.md for reproducible commands and the Z: drive installation workaround.
+
+Native evidence: `pnpm.cmd desktop:package` exited 0 with `CARGO_TARGET_DIR` set to `%LOCALAPPDATA%\Kora\build-target`. The initial Z: target failed with Windows error 112 (no space), despite reported free capacity; no cause beyond the observed storage error is established. The C: retry compiled the release executable and produced `release\bundle\nsis\Kora_0.1.0_x64-setup.exe` (2.68 MiB) under that target directory. No application source fixes were required; the installer was not run.
 
 ## Source now present
 
@@ -35,14 +39,14 @@ These are source descriptions, not claims of verified behavior or measured perfo
 - M0 documentation: written.
 - M1 desktop/editor feasibility: source implementation present; evaluation gate not passed.
 - M2 safe local writing: source implementation present; safety gate not passed.
-- M3 daily use: partial source implementation; no packaged release.
+- M3 daily use: partial source implementation; unsigned development installer built, not yet installed or evaluated.
 - M4–M7 remain deferred except the small bounded reading preview.
 
 Tauri/CodeMirror are now the implementation direction under the owner's broad request to build the foundation, still subject to evaluation. No architecture choice guarantees Sublime-like performance.
 
 ## Known limits
 
-- Rust toolchain/build setup and all runtime/type/build checks remain outstanding.
+- Frontend and native build checks passed on 2026-10-09. All runtime checks remain outstanding.
 - Original data must not be the first verification target. The UI states to start with a copy.
 - Folder selection is explicit per app/browser session. The same selected folder can restore its previous file/line. Automatic startup reopening is not implemented.
 - External changes are inspected on window focus, explicit refresh, and before saves; there is no continuous native watcher yet.
@@ -56,6 +60,6 @@ Tauri/CodeMirror are now the implementation direction under the owner's broad re
 
 ## Next action
 
-When the owner authorizes checks, establish Windows Rust/MSVC/WebView2 prerequisites, check TypeScript and desktop builds, then exercise save/recovery/conflicts with temporary files and a generated 300,000+ word file. Follow DESKTOP_SETUP.md and VERIFICATION_PLAN.md. Fix failures before calling M1/M2 complete or using the original archive.
+Install/launch the development package, then exercise save/recovery/conflicts with temporary files and a generated 300,000+ word file. Follow DESKTOP_SETUP.md and VERIFICATION_PLAN.md. Fix failures before calling M1/M2 complete or using the original archive.
 
-Until then, further code work must remain labeled unverified. No approval for tests or builds can be inferred from the permission to install dependencies.
+The 2026-10-08 deferral of compile/build checks was superseded by the 2026-10-09 authorization for step 1. Runtime safety and performance remain unverified; frontend build success does not pass M1/M2.
