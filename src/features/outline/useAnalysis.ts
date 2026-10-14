@@ -8,11 +8,12 @@ export default function useAnalysis(
   session: DocumentSession | null,
   revision: number,
 ) {
-  const [analysis, setAnalysis] = useState<Analysis>({
-    id: 0,
-    words: 0,
-    headings: [],
-    truncated: false,
+  const [result, setResult] = useState<{
+    session: DocumentSession | null
+    analysis: Analysis
+  }>({
+    session: null,
+    analysis: { id: 0, words: 0, headings: [], truncated: false },
   })
 
   const worker = useRef<Worker | null>(null)
@@ -20,14 +21,11 @@ export default function useAnalysis(
   const sequence = useRef(0)
 
   useEffect(() => {
-    setAnalysis({
-      id: sequence.current,
-      words: 0,
-      headings: [],
-      truncated: false,
+    setResult({
+      session,
+      analysis: { id: sequence.current, words: 0, headings: [], truncated: false },
     })
-  }, [session])
-  useEffect(() => {
+    if (!session) return
     const instance = new Worker(
       new URL("./analysis.worker.ts", import.meta.url),
       { type: "module" },
@@ -36,14 +34,15 @@ export default function useAnalysis(
     worker.current = instance
 
     instance.onmessage = (event: MessageEvent<Analysis>) => {
-      if (event.data.id === sequence.current) setAnalysis(event.data)
+      if (event.data.id === sequence.current)
+        setResult({ session, analysis: event.data })
     }
 
     return () => {
       instance.terminate()
       worker.current = null
     }
-  }, [])
+  }, [session])
 
   useEffect(() => {
     const id = ++sequence.current
@@ -51,11 +50,12 @@ export default function useAnalysis(
     const timer = setTimeout(() => {
       if (session)
         worker.current?.postMessage({ id, text: session.text.toString() })
-      else setAnalysis({ id, words: 0, headings: [], truncated: false })
     }, 700)
 
     return () => clearTimeout(timer)
   }, [session, revision])
 
-  return analysis
+  return result.session === session
+    ? result.analysis
+    : { id: sequence.current, words: 0, headings: [], truncated: false }
 }

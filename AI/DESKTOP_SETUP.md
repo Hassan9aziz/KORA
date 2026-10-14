@@ -16,7 +16,7 @@ The owner authorized the first compile/build verification step on 2026-10-09. Ru
 
 ## Verified frontend commands in the current checkout
 
-Current path: `Z:\KORA repo ipc stf\KORA`. During initial setup, Node was 20.18.0, pnpm was absent from PATH, and bundled Corepack failed signature validation. Temporary npm-exec tooling enabled the first checks before the owner installed the current tools. The default pnpm install hit a symlink permission error on Z:; a local C: store and hoisted copied dependencies succeeded without changing the lockfile.
+Historical build path: `Z:\KORA repo ipc stf\KORA`. The October 15 source checkout is `F:\MY PROJECTS\KORA`; repeat authorized verification there before relying on the current source. During initial setup, Node was 20.18.0, pnpm was absent from PATH, and bundled Corepack failed signature validation. Temporary npm-exec tooling enabled the first checks before the owner installed the current tools. The default pnpm install hit a symlink permission error on Z:; a local C: store and hoisted copied dependencies succeeded without changing the lockfile.
 
 ```powershell
 npm exec --yes --package=node@22 --package=pnpm@10.34.3 -- pnpm install --frozen-lockfile --store-dir "$env:LOCALAPPDATA/kora-pnpm-store" --node-linker=hoisted --package-import-method=copy
@@ -32,7 +32,7 @@ All three checks exited 0 with Node 22.23.3, pnpm 10.34.3, and Vite 8.0.5. The b
 Run from the current repository root. Use a C: build target: the initial native compilation on Z: failed with Windows error 112 (no space), even though Z: reported free capacity. The C: retry succeeded.
 
 ```powershell
-cd "Z:\KORA repo ipc stf\KORA"
+cd "F:\MY PROJECTS\KORA"
 $env:CARGO_TARGET_DIR = Join-Path $env:LOCALAPPDATA 'Kora/build-target'
 pnpm.cmd desktop
 ```
@@ -62,4 +62,4 @@ The UI keeps one draft and up to twenty pre-save versions per file. Recovery loa
 
 OneDrive remains responsible for sync. Make the folder available offline where needed. Local save success does not mean cloud upload success. Do not simultaneously edit the same original file in several apps until conflict behavior is evaluated; the current checks do not eliminate every outside-writer race.
 
-No automatic updater, signed release, automatic folder reopening, rich-text round-trip support, rename/delete UI, plugins, AI, or mobile app is provided in this slice.
+Native optional recent-folder reopening is now present in source. No automatic updater, signed release, rich-text round-trip support, rename/delete UI, plugins, AI, or mobile app is provided in this slice.

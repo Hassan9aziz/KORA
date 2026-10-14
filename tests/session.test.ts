@@ -109,7 +109,7 @@ test("mixed endings remain read-only without conversion", async () => {
 })
 test("external inspection cannot publish a stale conflict after a save", async () => {
   const f = fixture()
-  let release: (value: { text: string version: string }) => void
+  let release: (value: { text: string; version: string }) => void
   f.adapter.read = () =>
     new Promise((resolve) => {
       release = resolve

@@ -1,6 +1,6 @@
 # Kora architecture
 
-Updated: 2026-10-09. This is the implemented source layout, not runtime verification.
+Updated: 2026-10-15. This is the implemented source layout, not runtime verification.
 
 ## Structure
 
@@ -24,6 +24,7 @@ Updated: 2026-10-09. This is the implemented source layout, not runtime verifica
 | src/components/Dialog.tsx | Native HTML dialog with modal focus behavior |
 | src/demo/Prototype.tsx | Preserved original demonstration; not mounted by the live app |
 | src-tauri/src/workspace.rs | Selected-root boundaries, reading/listing, content hashes |
+| src-tauri/src/catalog.rs | Native recent-folder catalog and reopening |
 | src-tauri/src/recovery.rs | Per-workspace/document recovery storage and retention |
 | src-tauri/src/lib.rs | Native commands, serialized I/O, picker and safe replacement |
 | src-tauri/capabilities/main.json | Local window's explicit command permissions |
@@ -61,4 +62,4 @@ Do not add empty files for every possible future feature. Plugin execution, AI, 
 
 ## Verification boundary
 
-No compiler, build, runtime, save-safety, or performance checks have been run for this implementation. Consult CURRENT_STATE for limitations and VERIFICATION_PLAN for the checks awaiting authorization.
+October 9 compiler/build/package results are historical evidence. The October 15 source repairs have not been compiled or tested; runtime, save-safety and performance evaluation remain outstanding. Consult CURRENT_STATE for limitations and VERIFICATION_PLAN for the checks awaiting authorization.

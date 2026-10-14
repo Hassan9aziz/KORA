@@ -1,10 +1,12 @@
-# figma-make-app
+# Kora workspace guidance
 
-React + Vite + Tailwind CSS project running inside Figma Make.
+Kora is a personal-first Markdown writing workspace with a future organized-knowledge network. Read AI/KORA_MASTER_CONTEXT.md for direction, AI/CURRENT_STATE.md for implementation evidence, and AI/FUTURE_IDEAS.md for the October 15 concepts and open proposals. The current implementation is the desktop/local writing foundation; public libraries, contextual collaboration and shared topics are future work.
+
+Preserve ordinary Markdown files and the independently useful personal experience. Do not turn future concepts into implemented-feature claims or silently replace the local document model. Tests, builds, launches and deployments require owner authorization. The notes below retain browser scaffold details; use AI/ARCHITECTURE.md and current source for ownership when they differ.
 
 ## Development Server
 
-A Vite development server is **already running** on `$PORT` (default 8443). You don't need to start it manually.
+A Vite browser development path exists (configured default port 8443). Do not assume a server is already running. Desktop setup and packaging instructions are in AI/DESKTOP_SETUP.md; recorded results are in AI/CURRENT_STATE.md.
 
 - Preview URL: The user can access the running app through the preview panel
 - Hot reload: Changes to source files are reflected immediately

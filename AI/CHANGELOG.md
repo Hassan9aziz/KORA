@@ -11,6 +11,24 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), adapted 
 ### Planned
 - See ROADMAP.md for the active milestone queue; avoid duplicating it here.
 
+## [2026-10-15]
+
+### Source reconciliation, unverified
+- Removed duplicate App functions/layout and DocumentSession declarations; restored missing command-menu and outline-filter declarations.
+- Repaired malformed type syntax in the outline worker and an existing session test.
+- Preserved newer daily-use features while routing file open/reopen/reload through guarded recovery review.
+- Blocked navigation/close during pending recovery review and rejected mixed-ending recovery restores; kept export available.
+- Made outline workers/results session-specific and reconciled current-source versus historical-build documentation.
+- No tests, builds, compiler checks, launches or deployments ran for this pass.
+
+### Documentation only
+- Incorporated the directly supplied conversations and current portfolio names; recorded the owner's version-1-built milestone assessment separately from technical verification evidence.
+- Incorporated the owner's Kora concepts from the designated My Skills and Habits archive: organized knowledge, authored libraries and nested ideas, contextual discussion, reviewed contributions and version history.
+- Distinguished the owner's broad direction from detailed proposals in the accompanying AI discussion, including shared topics, argument views and participation permissions.
+- Updated master context, future ideas, roadmap, decisions and entry documents; superseded the blanket social-network ban while retaining the immediate personal desktop milestone.
+- Reconciled stale no-build statements with the October 9 evidence in CURRENT_STATE. No new runtime verification is claimed.
+- Left application source and the original archive unchanged. No tests, builds, launches or deployments were run.
+
 ## [2026-10-09]
 
 ### Source implementation, unverified

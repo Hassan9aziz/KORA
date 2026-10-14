@@ -2,7 +2,23 @@
 
 Checkpoint: 2026-10-09, after the recovery and background-search implementation pass and successful Windows release compilation and installer packaging.
 
+Documentation direction updated 2026-10-15: the owner's archive notes expand Kora toward organized social knowledge, authored libraries, contextual discussion and reviewed contributions. See KORA_MASTER_CONTEXT and FUTURE_IDEAS. Those concepts are not implemented by this update. The implementation checkpoint and next runtime evaluation below remain unchanged; no code, builds or app checks were run for the documentation update.
+
+## October 15 source reconciliation
+
+The current checkout contains newer daily-use source (package version 0.2.0) beyond the October 9 build checkpoint. Inspection found duplicated App functions/layout, missing command and heading declarations, duplicate DocumentSession declarations, and malformed worker/test type syntax. These were repaired on October 15. The earlier successful build is historical evidence, not validation of the current checkout.
+
+- Preserved recent/pinned documents, native recent-folder reopening, command palette, go-to-line, native rename/move and native export already present in source.
+- Routed open/reopen/reload through the recovery-aware session factory; locked editing during recovery review and blocked navigation/close until that choice is resolved.
+- Rejected mixed-line-ending recovery restores so loading a copy cannot silently normalize its text; export remains available.
+- Scoped outline workers and visible results to the active session.
+- Source review only: no tests, compiler checks, builds, launches, installation or performance checks were run in this pass.
+
+The next required step is owner-authorized verification of this repaired checkout: type check and existing tests, frontend/native build, then disposable-file save/recovery/conflict walkthroughs and a generated 300,000+ word document. Do not use the original archive as the first target. Broader knowledge-network features remain deferred.
+
 ## Status
+
+**Owner milestone report, October 15:** Kora is built for version 1. Record this as the owner's assessment of the personal app foundation. No new feature-level verification or runtime results were supplied with the portfolio update; the evidence below remains the recorded technical checkpoint. The newly described knowledge network is future scope, not a requirement to call the existing personal foundation an idea-stage project.
 
 **Frontend and native builds passed; runtime behavior unverified.** On 2026-10-09 the owner authorized the proposed first verification step. TypeScript, browser production build, desktop frontend build, Rust release compilation, and NSIS installer packaging passed. Save/recovery walkthroughs, installation/launch checks, and performance benchmarks remain outstanding. This is not a verified daily-use release.
 
@@ -48,11 +64,11 @@ Tauri/CodeMirror are now the implementation direction under the owner's broad re
 
 - Frontend and native build checks passed on 2026-10-09. All runtime checks remain outstanding.
 - Original data must not be the first verification target. The UI states to start with a copy.
-- Folder selection is explicit per app/browser session. The same selected folder can restore its previous file/line. Automatic startup reopening is not implemented.
-- External changes are inspected on window focus, explicit refresh, and before saves; there is no continuous native watcher yet.
+- Browser folder selection is explicit per session. Native recent folders and optional startup reopening are present in source; permission changes and unavailable folders still require evaluation. Last document/line and recent/pinned documents are stored as navigation metadata.
+- External changes are inspected on window focus, explicit refresh, before saves, and every five seconds while visible. This is polling, not a native filesystem watcher; its large-file cost remains unmeasured.
 - Rechecking before replacement narrows but cannot eliminate races with arbitrary outside editors/OneDrive. No cross-app compare-and-swap or merge protocol is claimed.
 - Browser recovery can be lost if site data/profile is cleared. Native recovery is local, not encrypted or independently backed up. Retention is a provisional implementation default visible in Settings, not a long-term owner policy.
-- Browser creation APIs cannot guarantee exclusive creation against another process. Native creation uses create_new. No destructive delete or rename UI is implemented yet.
+- Browser creation APIs cannot guarantee exclusive creation against another process. Native creation uses create_new. Native rename/move UI and recovery-history transfer are present; existing links are not rewritten. Browser rename and destructive deletion are not implemented.
 - Source editor preserves supported textual content; unsupported encodings are rejected. Rich visual editing, full attachment handling, backlinks, and stable identity across renames are deferred.
 - Search reads saved content, matches in a background worker, caps traversal/results, and can skip unreadable files. Text still crosses the worker boundary; it is not a persistent index. Outline parsing is intentionally basic; frontmatter/setext edge cases need review.
 - The worker reduces UI work but full text is serialized after a pause for analysis/saving. Large-file speed and memory are unmeasured.
@@ -60,6 +76,6 @@ Tauri/CodeMirror are now the implementation direction under the owner's broad re
 
 ## Next action
 
-Install/launch the development package, then exercise save/recovery/conflicts with temporary files and a generated 300,000+ word file. Follow DESKTOP_SETUP.md and VERIFICATION_PLAN.md. Fix failures before calling M1/M2 complete or using the original archive.
+After owner-authorized checks/builds of the repaired current source, install/launch the resulting development package, then exercise save/recovery/conflicts with temporary files and a generated 300,000+ word file. Follow DESKTOP_SETUP.md and VERIFICATION_PLAN.md. Fix failures before calling M1/M2 complete or using the original archive.
 
 The 2026-10-08 deferral of compile/build checks was superseded by the 2026-10-09 authorization for step 1. Runtime safety and performance remain unverified; frontend build success does not pass M1/M2.

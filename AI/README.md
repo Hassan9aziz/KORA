@@ -2,9 +2,9 @@
 
 This folder contains the master context and comprehensive documentation for Kora development.
 
-## Resume here — 2026-10-08
+## Resume here — 2026-10-15
 
-The current objective is a personal Windows app using the owner's existing OneDrive Markdown folder, including a single 300,000+ word file. AI and plugins are future additions. The desktop/editor/persistence foundation is now implemented in source but unverified; the owner deferred tests and builds. Start with CURRENT_STATE.
+The immediate objective is a personal Windows app using the owner's existing OneDrive Markdown folder, including a single 300,000+ word file. CURRENT_STATE records October 9 frontend/native builds and installer packaging; runtime safety and performance evaluation remain outstanding. The October 15 vision expands toward an organized knowledge network with authored works, contextual discussion, reviewed revisions and shared topics. These remain future concepts; AI and plugins are also deferred. Start with CURRENT_STATE for evidence and KORA_MASTER_CONTEXT/FUTURE_IDEAS for direction.
 
 For each new work session:
 1. Read KORA_MASTER_CONTEXT for principles and its current priority checkpoint.
@@ -18,7 +18,7 @@ For each new work session:
 | [CURRENT_STATE.md](CURRENT_STATE.md) | Actual implementation, evidence, current handoff |
 | [ROADMAP.md](ROADMAP.md) | Milestones, dependencies, completion gates, time horizons |
 | [DESKTOP_PLAN.md](DESKTOP_PLAN.md) | Proposed desktop/editor boundaries, safety, evaluation, open questions |
-| [FUTURE_IDEAS.md](FUTURE_IDEAS.md) | Deferred plugin consolidation and thought-assistance ideas |
+| [FUTURE_IDEAS.md](FUTURE_IDEAS.md) | Knowledge-network concepts, provenance, open designs, plugin consolidation and thought assistance |
 | [DECISIONS.md](DECISIONS.md) | Requirements, proposals, accepted choices, superseded choices |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | Current code organization, clearly separated from planned design |
 | [CHANGELOG.md](CHANGELOG.md) | Dated changes, not the active task list |

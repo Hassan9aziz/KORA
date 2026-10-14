@@ -1,10 +1,12 @@
 # Kora progression roadmap
 
-Updated: 2026-10-08. Planning document; not a claim that features are implemented.
+Updated: 2026-10-15. Planning document; not a claim that features are implemented. Build/packaging evidence lives in CURRENT_STATE; milestone gates below concern runtime outcomes.
 
 ## Direction
 
 Make Kora a dependable personal Windows writing app that opens an existing Markdown folder, preserves its files, and comfortably edits a single document of 300,000+ words. Preserve Index / Editor / Outline. The user's files currently live in OneDrive and must remain usable in other editors. AI is not current work.
+
+The longer-term direction now includes an organized knowledge network: authored works, contextual conversations, reviewed revisions, and shared libraries/topics that retain original authorship. See FUTURE_IDEAS for the October 15 concepts and unresolved designs. This expands the destination without changing the immediate desktop safety and usability gates.
 
 Progress follows demonstrated outcomes, not calendar deadlines. Day/week/year horizons below are orientation, not promises. A useful personal app is a successful outcome even if the ecosystem never happens.
 
@@ -21,9 +23,9 @@ The owner controls when tests, builds, app launches, and performance checks run.
 | Milestone | Status | Dependency |
 |---|---|---|
 | M0: Direction and progression documentation | Written 2026-10-08 | Owner may refine choices |
-| M1: Desktop and large-document feasibility | Source implemented, unverified; evaluation next | Native prerequisites and authorized checks |
+| M1: Desktop and large-document feasibility | Builds/package recorded as passed; runtime/performance evaluation pending | Authorized temporary-file evaluation |
 | M2: Safe local Markdown writing | Source implemented, unverified; gate not passed | M1 and save/recovery verification |
-| M3: Personal daily-use release | Partial source implementation; no packaged release | M2 |
+| M3: Personal daily-use release | Development installer built; installation and daily use unverified | M2 |
 | M4: Better writing and knowledge navigation | Deferred | Stable daily use |
 | M5: Private distribution and portability | Deferred | Safe install/update and recovery |
 | M6: Extensibility and plugin consolidation | Deferred | Stable core and extension boundaries |
@@ -137,6 +139,12 @@ Choose slices from actual needs:
 - AI is optional for writing, opening, basic search, and saving. Revisit privacy, local feasibility, costs, and stale/conflicting interpretations before implementation.
 
 **Gate:** Owner explicitly chooses to pursue it; it solves an observed need without displacing writing.
+
+## Future knowledge-network track — not yet activated
+
+After M1–M3, choose small slices from the expanded vision alongside justified M4 work: personal library structure and versions, publication/browsing, passage discussions, reviewed contributions, then shared topic/argument navigation. This is not dependent on first building a plugin marketplace or AI. Each slice needs its own scope and evidence before advancing.
+
+Before any public/collaborative implementation, resolve the relevant identity, permissions, provenance, licensing, source-version and moderation questions in FUTURE_IDEAS. Preserve offline personal writing and Markdown portability. Do not prebuild the entire network schema in the desktop app just to anticipate it.
 
 ## Time horizons — direction, not deadlines
 

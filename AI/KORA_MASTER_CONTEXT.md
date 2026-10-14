@@ -2,15 +2,19 @@
 
 ## STATUS
 
-Kora is a personal-first writing and knowledge application.
+Kora is a personal-first writing and knowledge application with a longer-term vision of an organized social knowledge network.
 
-## CURRENT DIRECTION CHECKPOINT — 2026-10-08
+## CURRENT DIRECTION CHECKPOINT — 2026-10-15
+
+The owner's new notes expand Kora toward a universe of organized knowledge: personal libraries, books, chapters, nested ideas, passage-level discussion, revision proposals, and shared knowledge built from independent contributions. Writing, reading, brainstorming and collaboration belong in this vision. The social layer serves the development and organization of knowledge; it does not require every item to become a generic post.
+
+The discussion in those notes proposes keeping each author's work intact while connecting contributions through shared topics and arguments. Book view, topic view and argument view are candidate ways to navigate the same material with source context preserved. Detailed object models, contribution permissions and governance remain proposals to refine, not a finished technical specification. See FUTURE_IDEAS.md for examples, provenance and open questions.
 
 The immediate owner requirement is personal Windows desktop writing directly in an existing Markdown folder managed by OneDrive, including a single 300,000+ word file. Preserve portable text, customizable appearance, and the Index / Editor / Outline experience. No mandatory hosting, accounts, or AI.
 
 Follow AI/ROADMAP.md for progression and AI/CURRENT_STATE.md for evidence and next actions. M1 evaluates desktop/large-file feasibility; M2 delivers safe local writing; M3 delivers daily-use launch and usability. Safe saving and recovery are part of the first usable release, not something to postpone until after advanced features.
 
-The first substantial implementation uses Tauri with React and CodeMirror 6. It remains unverified and subject to evaluation; no benchmark or native build has been run. See AI/CURRENT_STATE.md, AI/DESKTOP_PLAN.md, and AI/DECISIONS.md. Direct Markdown files supersede earlier browser-storage-first plans for writing. Browser preferences/caches are distinct from source documents.
+The first substantial implementation uses Tauri with React and CodeMirror 6. CURRENT_STATE records successful frontend/native builds and installer packaging on October 9; runtime safety and large-file performance remain unverified. See AI/CURRENT_STATE.md, AI/DESKTOP_PLAN.md, and AI/DECISIONS.md. Direct Markdown files supersede earlier browser-storage-first plans for writing. Browser preferences/caches are distinct from source documents. Future shared-knowledge design must address stable references and versions without silently replacing portable Markdown with a proprietary-only document store.
 
 AI and plugins remain deferred. Plugin consolidation suggestions and daily-dump/thoughts/plans assistance are additions, recorded in AI/FUTURE_IDEAS.md. The ten-year horizon is durable ownership and useful writing, not a promise to ship every possible feature.
 
@@ -76,7 +80,7 @@ Kora should work for:
 * interconnected ideas
 * long-term knowledge archives
 
-Kora is not primarily a social network.
+Kora starts with personal writing and can grow into a social knowledge network organized around works and ideas. The earlier blanket exclusion of social features is superseded by the October 15 vision; the personal-first requirement remains.
 
 Kora is not primarily a project-management application.
 
@@ -933,7 +937,7 @@ The fundamental Kora experience must remain useful without them.
 
 # 33. COLLABORATION
 
-Collaboration is secondary.
+Collaboration is a longer-term part of the product vision. It is not required for the first safe personal desktop release.
 
 Future possibilities:
 
@@ -944,9 +948,9 @@ Future possibilities:
 * contributor identities
 * simultaneous editing
 
-Do not build a social network around Kora.
+The October 15 direction explicitly includes a social knowledge layer: authored works, reading, contextual discussion and reviewed contributions. The older blanket ban on a social network is superseded.
 
-Do not add followers, likes, feeds, engagement scores, or social reputation.
+Followers, feeds, reactions and reputation are not automatically approved features or implementation priorities. Decide whether each helps reading, writing, discovery or collaboration. Popularity must not be treated as proof that an idea is true. Preserve a calm, independently useful personal workspace.
 
 ---
 
@@ -1183,6 +1187,8 @@ Similarly:
 does not automatically mean:
 
 "Build a social platform."
+
+The owner has separately introduced a broader social knowledge vision on October 15. Preserve that direction while scoping each implementation request; it does not authorize building the entire network in one pass.
 
 Always preserve the product identity.
 

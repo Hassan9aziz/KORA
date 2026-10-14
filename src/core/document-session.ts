@@ -1,6 +1,4 @@
 import { Text } from "@codemirror/state"
-
-import { Text } from "@codemirror/state"
 import { decodeDocument, type TextFormat } from "./text-format"
 
 import {
@@ -228,6 +226,8 @@ export default class DocumentSession {
   /** For navigation/close: do not release the session while newer edits remain. */
 
   flush = async (): Promise<boolean> => {
+    if (this.state.recoveryPending) return false
+
     if (this.pending && !(await this.pending)) return false
 
     while (this.state.dirty) {
@@ -283,8 +283,11 @@ export default class DocumentSession {
 
   restore(text: string) {
     if (this.readOnly) throw new Error("This document is read-only.")
+    if (this.state.recoveryPending) throw new Error("Review the pending recovery draft first.")
 
     const decoded = decodeDocument(text)
+    if (decoded.format.mixed)
+      throw new Error("This recovery copy has mixed line endings. Export it to preserve its exact text.")
 
     this.autoSave = false
 
@@ -301,10 +304,10 @@ export default class DocumentSession {
   resolveRecovery(useDraft: boolean) {
     const draft = this.draftToReview;
     if (useDraft && this.readOnly) throw new Error("Export the draft; this document is read-only.");
-    if (useDraft && draft) decodeDocument(draft.text); // Validate before releasing the guard.
+    if (useDraft && draft && decodeDocument(draft.text).format.mixed)
+      throw new Error("This draft has mixed line endings. Export it to preserve its exact text.");
     this.draftToReview = null;
     this.publish({ recoveryPending: false });
     if (useDraft && draft) this.restore(draft.text);
   }
-  dispose() { this.disposed = true; clearTimeout(this.timer); this.listeners.clear(); }
 }

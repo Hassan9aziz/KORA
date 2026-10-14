@@ -2,9 +2,21 @@
 
 This document records important architectural and product decisions made during Kora's development.
 
+## 2026-10-15 — Expanded knowledge vision
+
+### D-2026-10-15-01: Personal-first writing can grow into organized social knowledge
+
+**Status:** Owner direction captured from the designated archive notes; future implementation. Detailed designs in the pasted discussion remain proposals.
+
+Preserve books, nested ideas, contextual comments, reviewed incorporation, version history and a human-built shared library as part of Kora's intended future. The independent-work/shared-topic distinction and book/topic/argument views are candidate designs recorded in FUTURE_IDEAS. This supersedes the master context's blanket exclusion of a social network, not its requirement that personal writing work independently.
+
+The current priority remains a safe, usable Windows Markdown app. No public service, collaboration schema, permission model, AI provider or governance mechanism is selected by this documentation pass. Publication and shared knowledge must be designed explicitly without silently changing ownership or exposing private writing.
+
+**Evidence correction:** CURRENT_STATE records October 9 frontend/native build and installer success; runtime, recovery and performance evaluation remain outstanding. Older prototype entries below are historical, not current implementation claims.
+
 ## 2026-10-08 — Current requirements and proposed direction
 
-This section supersedes older planning text below where explicitly identified. Status distinguishes source implementation from runtime verification; none of the new implementation has been checked yet.
+This section supersedes older planning text below where explicitly identified. For subsequent build evidence, use CURRENT_STATE and the October 15 clarification above; runtime safety remains unverified.
 
 ### D-2026-10-08-01: Existing Markdown files are the source of truth
 
@@ -22,7 +34,7 @@ A single file can exceed 300,000 words. Evaluate real editing before expanding f
 
 ### D-2026-10-08-03: Tauri + React + CodeMirror 6
 
-**Status:** Adopted for the first implementation under the owner's broad request; source exists, evaluation and native build outstanding. Reversible direction, not a performance promise.
+**Status:** Adopted for the first implementation under the owner's broad request; frontend/native builds and installer packaging recorded as passed October 9. Runtime evaluation outstanding. Reversible direction, not a performance promise.
 
 Retain React/UI, evaluate Tauri for a smaller desktop distribution, and evaluate CodeMirror 6 for large-document source editing. Electron remains a viable alternative. Tauri introduces Rust/build tooling and does not guarantee lower memory or faster typing.
 
