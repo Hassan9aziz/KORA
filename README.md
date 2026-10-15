@@ -22,3 +22,7 @@ These commands are instructions, not evidence that the app has been built or lau
 ## Source ownership
 
 Markdown files stay in the selected folder. UI settings stay separate. Tauri and browser adapters share a document-session contract; see [AI/ARCHITECTURE.md](AI/ARCHITECTURE.md).
+
+## Learn the code
+
+Read [LEARNING_GUIDE.md](LEARNING_GUIDE.md) for the reading order and explanation coverage. The [Proximity learning and language standard](AGENTS.md#proximity-learning-and-language-standard) applies to all new and modified code: English-only explanations beside complex lines or short related blocks.

@@ -41,3 +41,19 @@ This project uses **Tailwind CSS v4** through the `@tailwindcss/vite` plugin con
 - Use double quotes for strings containing apostrophes (`"We're here to help"`), or escape them in single-quoted strings. An unescaped apostrophe in a single-quoted string breaks the build.
 - Ensure JSX tags are closed and braces are balanced.
 - Export components as default exports.
+
+## Proximity learning and language standard
+
+Hassan owns this project within Proximity, the parent umbrella for Kora, Circle, Jora, Jazab and Degree. Hassan and his brother Ali share a ChatGPT account; do not attribute one person's projects or preferences to the other.
+
+- Write all authored project content in English: code identifiers, comments, explanations, documentation and developer-facing messages. Do not write Roman Urdu in project files.
+- Make code teachable as it is written. Explain unfamiliar or complex statements line by line, beside the statement or immediately above it. Explain straightforward related statements as a short block.
+- Introduce each substantial source file with its purpose, its callers/dependencies and its place in the data flow.
+- Explain non-obvious functions: purpose, inputs, output, side effects, failure behavior and important assumptions. Define unfamiliar technical terms in plain English on first use.
+- Explain why a choice exists and what could break if it changes, especially permissions, asynchronous work, persistence, recovery and state transitions.
+- Keep examples concrete and comments close to the relevant code. Avoid comments that merely repeat an obvious assignment or closing brace.
+- Update explanations with every behavior change. Never describe planned behavior, security guarantees or runtime verification that the code/evidence does not support.
+- Keep tutorials and longer walkthroughs in LEARNING_GUIDE.md or a linked learning document; keep enough explanation beside the code to follow it without switching files.
+- Do not insert comments into formats that prohibit them, such as JSON. Explain those settings in adjacent Markdown. Do not hand-edit generated files or lockfiles merely to add commentary.
+- Preserve functional international-text coverage and user content. Where a source fixture needs non-English characters, represent them with Unicode escapes and explain the test in English; do not remove multilingual behavior to enforce an authoring-language rule.
+- Apply this standard to every new or modified code section. Existing files without a completed explanation pass remain documentation work, not proof that the standard has already been applied everywhere.
