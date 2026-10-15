@@ -9,6 +9,9 @@ test.beforeEach(async ({ page }) => {
       "Welcome.md": "# Welcome\n\nStart writing here.\n\n## Ideas\nAn idea.",
       "Notes.md": "# Notes\nSecond file",
       "Large.md": "# Section\nhello اردو world\n".repeat(60001),
+      "LongParagraphs.md": Array.from({ length: 250 }, (_, index) =>
+        `## Chapter ${index + 1}\n\n${"Writing ideas اردو الفاظ words ".repeat(240)}\n\n`,
+      ).join(""),
     }
     const history: Record<string, {
       id: string
@@ -19,6 +22,7 @@ test.beforeEach(async ({ page }) => {
     let sequence = 0
     const win = window as any
     win.__files = files
+    win.__history = history
     win.__TAURI_EVENT_PLUGIN_INTERNALS__ = { unregisterListener: () => {} }
     win.__TAURI_INTERNALS__ = {
       metadata: {
@@ -243,4 +247,55 @@ test("300,000-word document opens, edits, saves and filters its outline", async 
     `300,005-word UI fixture open/edit/save: ${Date.now() - started} ms (headless Edge, mocked IPC)`,
   )
   await page.screenshot({ path: "test-results/large-document.png" })
+})
+
+test("recovery review cannot be dismissed and loading leaves disk intact", async ({ page }) => {
+  await page.evaluate(() => {
+    (window as any).__history["Welcome.md"] = [{
+      id: "crash-draft", date: Date.now(), kind: "draft", text: "# Recovered\nUnsaved writing",
+    }]
+  })
+  await page.getByRole("button", { name: "Welcome.md", exact: true }).click()
+  const prompt = page.getByRole("dialog", { name: "A recovery draft is available" })
+  await expect(prompt).toBeVisible()
+  await expect(prompt.getByRole("button", { name: "Close dialog" })).toHaveCount(0)
+  await page.keyboard.press("Escape")
+  await expect(prompt).toBeVisible()
+  await expect(page.locator(".cm-content")).toHaveAttribute("contenteditable", "false")
+  await prompt.getByRole("button", { name: "Export draft copy" }).click()
+  await expect.poll(() => page.evaluate(() => (window as any).__exported)).toBe("# Recovered\nUnsaved writing")
+  await prompt.getByRole("button", { name: "Load draft for review" }).click()
+  await expect(prompt).toHaveCount(0)
+  await expect(page.getByText("Manual save", { exact: true })).toBeVisible()
+  await expect(page.getByRole("textbox", { name: "Markdown document" })).toContainText("Unsaved writing")
+  expect(await page.evaluate(() => (window as any).__files["Welcome.md"])).toContain("Start writing here.")
+  await page.getByRole("button", { name: "Save", exact: true }).click()
+  await expect.poll(() => page.evaluate(() => (window as any).__files["Welcome.md"])).toBe("# Recovered\nUnsaved writing")
+})
+
+test("long paragraphs support undo, find, preview and reopening", async ({ page }) => {
+  const started = Date.now()
+  await page.getByRole("button", { name: "LongParagraphs.md", exact: true }).click()
+  const editor = page.getByRole("textbox", { name: "Markdown document" })
+  await expect(editor).toBeVisible()
+  await editor.click()
+  await page.keyboard.press("Control+Home")
+  await page.keyboard.type("Temporary ")
+  await page.keyboard.press("Control+z")
+  await page.keyboard.type("Retained ")
+  await page.keyboard.press("Control+s")
+  await expect(page.getByText("Saved to local file", { exact: true })).toBeVisible()
+  await expect.poll(() => page.evaluate(() => (window as any).__files["LongParagraphs.md"].startsWith("Retained ## Chapter 1"))).toBe(true)
+  await page.getByRole("button", { name: "Find", exact: true }).click()
+  await page.locator(".cm-search input[name=search]").pressSequentially("Chapter 250")
+  await page.keyboard.press("Enter")
+  await page.keyboard.press("Escape")
+  await page.getByRole("button", { name: "Preview", exact: true }).click()
+  await expect(page.getByRole("dialog").getByRole("heading", { name: "Chapter 250", exact: true })).toBeVisible()
+  await page.getByRole("button", { name: "Close dialog" }).click()
+  await page.getByRole("button", { name: "Notes.md", exact: true }).click()
+  await page.locator(".kora-tree").getByRole("button", { name: "LongParagraphs.md", exact: true }).first().click()
+  await expect(editor).toBeVisible()
+  expect(await page.evaluate(() => (window as any).__files["LongParagraphs.md"].includes("Temporary "))).toBe(false)
+  console.log(`300,750-word long-paragraph fixture edit/undo/find/preview/reopen: ${Date.now() - started} ms (headless Edge, mocked IPC)`)
 })

@@ -2,9 +2,9 @@
 
 On 2026-10-09 the owner authorized the proposed first verification step, superseding the earlier implementation-only restriction for compile/build checks. TypeScript, browser build, desktop frontend build, native release compilation, and NSIS packaging passed. Native build artifacts use a C: target after a Z: storage failure. Installation, launch, runtime, and performance checks below have not been executed. See CURRENT_STATE.md for evidence.
 
-## October 15 repair checks awaiting authorization
+## October 15 authorized repair checks
 
-Historical build results do not cover the repaired current checkout. Re-run the type check and existing session/outline/recent tests before builds. Specifically cover recovery prompts on direct open, recent-folder reopen and reload; blocked navigation/close before resolving a draft; mixed-ending draft rejection with export available; and immediate outline clearing on file switches. Existing runtime and native tests are source only until results are recorded.
+Authorization is granted. Current type check, 13 core tests, both frontend builds and 6 mocked-IPC browser tests passed; see CURRENT_STATE. Native tests/package remain blocked by missing tools on this machine. Specifically cover recovery prompts on direct open, recent-folder reopen and reload; blocked navigation/close before resolving a draft; mixed-ending draft rejection with export available; and immediate outline clearing on file switches. Existing runtime and native tests are source only until results are recorded.
 
 ## 1. Compile and package
 

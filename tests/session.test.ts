@@ -132,3 +132,39 @@ test("restore does not write disk until explicitly saved", async () => {
   assert.equal(f.disk(), "restored")
   f.session.dispose()
 })
+
+test("pending recovery blocks edits and flush until reviewed", async () => {
+  const f = fixture()
+  f.adapter.revisions = async () => [{ id: "draft", date: 1, kind: "draft" }]
+  f.adapter.revision = async () => "recovered writing"
+  const session = await DocumentSession.open(f.adapter, "a.md")
+  session.edit(Text.of(["must not replace recovery"]))
+  assert.equal(session.serialize(), "original")
+  assert.equal(await session.flush(), false)
+  assert.equal(await session.save(), false)
+  session.resolveRecovery(true)
+  assert.equal(session.serialize(), "recovered writing")
+  assert.equal(f.disk(), "original")
+  assert.equal(await session.save(), true)
+  assert.equal(f.disk(), "recovered writing")
+  session.dispose()
+  f.session.dispose()
+})
+
+test("mixed-ending recovery stays guarded and available for export", async () => {
+  const f = fixture()
+  const draft = "first\r\nsecond\nthird"
+  f.adapter.revisions = async () => [{ id: "draft", date: 1, kind: "draft" }]
+  f.adapter.revision = async () => draft
+  const session = await DocumentSession.open(f.adapter, "a.md")
+  assert.throws(() => session.resolveRecovery(true), /mixed line endings/)
+  assert.equal(session.getSnapshot().recoveryPending, true)
+  assert.equal(session.recoveryDraft?.text, draft)
+  assert.equal(f.disk(), "original")
+  session.resolveRecovery(false)
+  assert.equal(await session.flush(), true)
+  assert.throws(() => session.restore(draft), /mixed line endings/)
+  assert.equal(session.serialize(), "original")
+  session.dispose()
+  f.session.dispose()
+})

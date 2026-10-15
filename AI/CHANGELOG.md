@@ -13,6 +13,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), adapted 
 
 ## [2026-10-15]
 
+### Authorized verification and fixes
+- Added the missing non-dismissible Dialog option used by recovery review.
+- Added core and browser regression coverage for recovery guards, exact draft export, and explicit-save behavior.
+- Passed type checking, 13 core tests, both frontend builds and 6 headless Edge workflow tests. The 300,005-word synthetic UI exercise took 1,832 ms with mocked IPC; native file behavior is not established by this result.
+- Allowed esbuild's setup script explicitly after dependency restoration. No package-version or lockfile changes.
+- Native tests/package are pending Rust/Cargo, MSVC and Windows SDK availability on the current machine; historical October 9 tools/package are not current-host evidence.
+
 ### Source reconciliation, unverified
 - Removed duplicate App functions/layout and DocumentSession declarations; restored missing command-menu and outline-filter declarations.
 - Repaired malformed type syntax in the outline worker and an existing session test.

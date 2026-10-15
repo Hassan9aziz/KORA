@@ -4,10 +4,12 @@ export default function Dialog({
   title,
   children,
   onClose,
+  dismissible = true,
 }: {
   title: string
   children: ReactNode
   onClose(): void
+  dismissible?: boolean
 }) {
   const ref = useRef<HTMLDialogElement>(null)
 
@@ -27,14 +29,14 @@ export default function Dialog({
       onCancel={(event) => {
         event.preventDefault()
         event.stopPropagation()
-        onClose()
+        if (dismissible) onClose()
       }}
     >
       <header>
         <h2 id={titleId}>{title}</h2>
-        <button onClick={onClose} aria-label="Close dialog">
+        {dismissible && <button onClick={onClose} aria-label="Close dialog">
           ×
-        </button>
+        </button>}
       </header>
       {children}
     </dialog>

@@ -2,6 +2,12 @@
 
 Checkpoint: 2026-10-09. Frontend checks, Windows release compilation, and NSIS packaging passed. No installer execution or app launch has been performed.
 
+## Current machine check — October 15
+
+The tool versions and native package below are historical October 9 evidence. On the current host, Node 26.10.0 and the bundled pnpm 11.25.0 runner were observed. Current type check, frontend builds, 13 core tests and 6 headless Edge tests passed. Cargo was not available; Visual Studio Community 2026 was present without a detected C++ tools component or Windows SDK include directory. Install/finish Rust stable MSVC plus Visual Studio's **Desktop development with C++** workload before native checks. The owner has authorized verification; no new permission is required for these steps.
+
+`pnpm-workspace.yaml` permits esbuild's required setup script. Run `pnpm rebuild esbuild` after dependency restoration if it was previously skipped. Browser tests simulate the desktop IPC boundary and do not replace Rust/native file checks.
+
 ## Already prepared
 
 - JavaScript dependencies and Tauri CLI installed through pnpm; lockfile updated.
@@ -62,4 +68,4 @@ The UI keeps one draft and up to twenty pre-save versions per file. Recovery loa
 
 OneDrive remains responsible for sync. Make the folder available offline where needed. Local save success does not mean cloud upload success. Do not simultaneously edit the same original file in several apps until conflict behavior is evaluated; the current checks do not eliminate every outside-writer race.
 
-Native optional recent-folder reopening is now present in source. No automatic updater, signed release, rich-text round-trip support, rename/delete UI, plugins, AI, or mobile app is provided in this slice.
+Native optional recent-folder reopening is now present in source. No automatic updater, signed release, rich-text round-trip support, destructive delete UI, plugins, AI, or mobile app is provided in this slice.

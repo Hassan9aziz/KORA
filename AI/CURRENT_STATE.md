@@ -1,8 +1,26 @@
 # Current implementation and handoff
 
-Checkpoint: 2026-10-09, after the recovery and background-search implementation pass and successful Windows release compilation and installer packaging.
+Checkpoint: 2026-10-15. Current frontend checks and browser workflow tests passed. Native verification on this machine remains blocked by missing development tools; October 9 packaging is historical evidence.
 
 Documentation direction updated 2026-10-15: the owner's archive notes expand Kora toward organized social knowledge, authored libraries, contextual discussion and reviewed contributions. See KORA_MASTER_CONTEXT and FUTURE_IDEAS. Those concepts are not implemented by this update. The implementation checkpoint and next runtime evaluation below remain unchanged; no code, builds or app checks were run for the documentation update.
+
+## October 15 authorized verification
+
+The owner explicitly authorized checks, builds, launches and fixes after the source-reconciliation pass. That authorization supersedes the earlier pause for this work.
+
+- Fixed the shared Dialog component to support non-dismissible recovery review (no close button and Escape cannot dismiss it).
+- TypeScript check passed (`pnpm.cmd check:types`).
+- All 13 core tests passed (`node node_modules/tsx/dist/cli.mjs --test tests/*.test.ts`), including two new tests for pending recovery and mixed-ending drafts.
+- Desktop frontend build passed (`pnpm.cmd build:desktop`); browser production build passed (`node node_modules/vite/bin/vite.js build`). Both retain the approximately 942 kB main-chunk warning. These are frontend builds, not a native executable.
+- All 6 Playwright tests passed (five in the full run, then the added long-paragraph case in a targeted run) in headless Edge (`node node_modules/@playwright/test/cli.js test --reporter=list`): writing/recovery/conflicts, recent workspace/settings, rename collision/pins, large-file editing, and non-dismissible recovery review with draft export and explicit save.
+- The locally repeated English/Urdu UI fixture contained 300,005 words before editing. The measured open/edit/save exercise took 1,832 ms; the status showed 300,006 words after the edit. This uses a real browser/editor with mocked Tauri IPC, not real native disk writes. Screenshot: `test-results/large-document.png` (ignored generated artifact).
+- A second generated fixture with 300,750 words in long English/Urdu paragraphs passed editing, undo, find, bounded preview and reopening in 6,462 ms (headless Edge, mocked IPC). The initial test used a fill event that did not update CodeMirror's keyup-driven search query; simulating typed input corrected the test. No application change was needed.
+- Core outline analysis processed a separate 500,005-word / 2,700,027-character generated fixture in approximately 257 ms. This is one parser measurement, not a full responsiveness benchmark.
+- Node observed on this host: 26.10.0. The bundled pnpm runner reported 11.25.0. Missing dependencies were restored without changing package versions or lockfile; `pnpm-workspace.yaml` explicitly allows the required esbuild setup script.
+
+**Native blocker:** `cargo test --manifest-path src-tauri/Cargo.toml` could not start because Cargo was unavailable. Visual Studio Community 2026 is installed, but `vswhere` did not find the C++ tools component and the Windows SDK include directory was absent. Rustup was downloaded and started with the minimal stable MSVC profile; toolchain installation has not yet been confirmed. The authorized Visual Studio workload installation initially returned 5007 (elevation required); the elevated attempt returned 0x8013153b (operation canceled) during pre-install checks. A subsequent elevated retry passed pre-checks and began downloading the workload. Do not treat either prerequisite as complete until installation and native checks succeed. Do not carry the historical tool-installation claims below forward to this machine.
+
+Next: finish Rust/Cargo and the Visual Studio Desktop development with C++ workload (MSVC and Windows SDK), then run native tests/package and disposable-file native save/recovery/close/reopen checks. Authorization is already granted; no renewed permission question is needed. M1/M2 remain incomplete until native behavior and representative native performance are evaluated. Original writing was not used or changed by these checks.
 
 ## October 15 source reconciliation
 
@@ -14,7 +32,7 @@ The current checkout contains newer daily-use source (package version 0.2.0) bey
 - Scoped outline workers and visible results to the active session.
 - Source review only: no tests, compiler checks, builds, launches, installation or performance checks were run in this pass.
 
-The next required step is owner-authorized verification of this repaired checkout: type check and existing tests, frontend/native build, then disposable-file save/recovery/conflict walkthroughs and a generated 300,000+ word document. Do not use the original archive as the first target. Broader knowledge-network features remain deferred.
+The subsequent authorized frontend verification is recorded above; native build and disposable-file evaluation remain outstanding. Do not use the original archive as the first target. Broader knowledge-network features remain deferred.
 
 ## Status
 

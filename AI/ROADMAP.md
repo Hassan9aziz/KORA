@@ -23,8 +23,8 @@ The owner controls when tests, builds, app launches, and performance checks run.
 | Milestone | Status | Dependency |
 |---|---|---|
 | M0: Direction and progression documentation | Written 2026-10-08 | Owner may refine choices |
-| M1: Desktop and large-document feasibility | Builds/package recorded as passed; runtime/performance evaluation pending | Authorized temporary-file evaluation |
-| M2: Safe local Markdown writing | Source implemented, unverified; gate not passed | M1 and save/recovery verification |
+| M1: Desktop and large-document feasibility | Current frontend builds and synthetic browser exercise passed; native evaluation pending | Rust/C++/SDK setup and temporary-file evaluation |
+| M2: Safe local Markdown writing | Core and mocked-IPC browser tests passed; native safety gate not passed | M1 and native save/recovery verification |
 | M3: Personal daily-use release | Development installer built; installation and daily use unverified | M2 |
 | M4: Better writing and knowledge navigation | Deferred | Stable daily use |
 | M5: Private distribution and portability | Deferred | Safe install/update and recovery |

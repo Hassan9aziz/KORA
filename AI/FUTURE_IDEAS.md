@@ -4,6 +4,10 @@ Updated: 2026-10-15. Idea register, not an implementation commitment. Active wor
 
 ## Organized knowledge network
 
+### Owner clarification: contextual posts
+
+The later October 15 discussion requires posts to connect to meaningful context: previous writing, passages, links or other relevant material, rather than standalone random posts or tags alone. This is a direction for the future social/knowledge layer, not a requirement that every private note cite another document. Allowed reference types, new root topics and how references survive revisions remain open. Reference links do not alter source visibility or contribution permissions.
+
 ### Source and status
 
 The owner subsequently supplied the two conversations directly and asked for portfolio-wide context updates. Full reference copies and provenance are indexed in [Proximity context](../../CONTEXT.md). Their Kora concepts are already incorporated below. The owner describes Kora's personal foundation as built for version 1; these larger concepts are future development. Jazab and Degree now have separate folders; Degree supersedes the older suggestion to keep the university product inside Circle. No shared account/data architecture follows from these names.

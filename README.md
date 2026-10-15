@@ -4,7 +4,7 @@
 
 A personal-first writing and knowledge workspace, with a longer-term vision of an organized knowledge network: authored books and nested ideas, contextual discussion, reviewed contributions, and shared libraries that preserve authorship.
 
-The current implementation is the Windows/local Markdown foundation. Frontend and native builds and installer packaging passed on October 9, as recorded in CURRENT_STATE; installation, runtime, save/recovery, and performance evaluation remain outstanding. The broader knowledge network is future direction, not implemented functionality.
+The current implementation is the Windows/local Markdown foundation. On October 15 the current source passed type checking, 13 core tests, both frontend builds and 6 browser workflow tests, including a synthetic 300,005-word document. Browser tests simulate desktop file calls. Native compilation/package and real-file evaluation on this machine await Rust/Cargo and C++/SDK prerequisites; the October 9 native package is historical evidence. The broader knowledge network is future direction, not implemented functionality.
 
 Start with [AI/CURRENT_STATE.md](AI/CURRENT_STATE.md) for status, [AI/ROADMAP.md](AI/ROADMAP.md) for priorities, and [AI/DESKTOP_SETUP.md](AI/DESKTOP_SETUP.md) for setup. Use copies of documents until save/recovery checks pass.
 
@@ -17,7 +17,7 @@ Read [the product vision](AI/KORA_MASTER_CONTEXT.md) and [future knowledge-netwo
 - Native desktop development: `pnpm desktop` (requires Windows Rust/MSVC/WebView2 setup).
 - Windows packaging: `pnpm desktop:package` (October 9 packaging success recorded in CURRENT_STATE).
 
-These commands are instructions, not evidence that the app has been built or launched. The first native version needs authorized verification before use with original writing.
+These commands are instructions, not evidence that the app has been built or launched. Native verification is authorized and still required before use with original writing.
 
 ## Source ownership
 
