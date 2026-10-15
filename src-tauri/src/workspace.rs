@@ -1,3 +1,7 @@
+// Native filesystem operations for the selected Markdown workspace.
+// Callers supply the selected root; helpers validate relative paths before I/O.
+// Writes preserve a recovery copy and check content versions, but cannot lock out external editors.
+
 use crate::models::{Entry, FileSnapshot};
 use sha2::{Digest, Sha256};
 use std::{
@@ -7,12 +11,16 @@ use std::{
     sync::Mutex,
 };
 
+// Mutex allows callers to coordinate access to the optional selected workspace root.
 #[derive(Default)]
 pub struct Workspace(pub Mutex<Option<PathBuf>>);
 
+// A SHA-256 content digest acts as a version identifier, not an encryption mechanism.
 pub fn hash(bytes: &[u8]) -> String {
     format!("{:x}", Sha256::digest(bytes))
 }
+// Validate each path segment before joining it to the root. Reject traversal and
+// Windows-reserved names so user input cannot directly choose arbitrary paths.
 pub fn relative(path: &str) -> Result<PathBuf, String> {
     if path.is_empty() || path.contains('\\') {
         return Err("Invalid relative path".into());
@@ -45,6 +53,8 @@ pub fn relative(path: &str) -> Result<PathBuf, String> {
     }
     Ok(result)
 }
+// Resolve an existing path, or a new leaf whose parent already exists.
+// Canonicalization resolves the filesystem path before the root-containment check.
 pub fn resolve(root: &Path, path: &str, new: bool) -> Result<PathBuf, String> {
     let target = root.join(relative(path)?);
     // Reject links at every level, including links pointing back inside the root.
@@ -72,6 +82,7 @@ pub fn resolve(root: &Path, path: &str, new: bool) -> Result<PathBuf, String> {
     }
     Ok(target)
 }
+// Add Markdown-extension and regular-file checks to the general path validation.
 pub fn document(root: &Path, path: &str, new: bool) -> Result<PathBuf, String> {
     let target = resolve(root, path, new)?;
     let ext = target
@@ -87,6 +98,8 @@ pub fn document(root: &Path, path: &str, new: bool) -> Result<PathBuf, String> {
     }
     Ok(target)
 }
+// Read UTF-8 text and its byte-based version together. Reject undecodable or
+// NUL-containing input rather than silently rewriting unsupported content.
 pub fn read(target: &Path) -> Result<FileSnapshot, String> {
     let bytes = fs::read(target).map_err(|e| e.to_string())?;
     let version = hash(&bytes);
@@ -96,6 +109,8 @@ pub fn read(target: &Path) -> Result<FileSnapshot, String> {
     }
     Ok(FileSnapshot { text, version })
 }
+// Save only when the current disk contents match the version the editor read.
+// Result carries either the new version or an error message for the session.
 pub fn write(
     root: &Path,
     recovery_base: &Path,
@@ -108,12 +123,16 @@ pub fn write(
     if before.version != expected {
         return Err("CONFLICT: File changed outside Kora. Reload or export your edits.".into());
     }
+    // Preserve the previous disk text first. A recovery failure stops this save.
     crate::recovery::store(recovery_base, root, path, &before.text, "before-save")?;
+    // Prepare the replacement in the target directory rather than truncating the live file.
     let mut temp = tempfile::NamedTempFile::new_in(target.parent().ok_or("Missing parent")?)
         .map_err(|e| e.to_string())?;
+    // Write every byte, then request synchronization before replacing the target.
     temp.write_all(text.as_bytes())
         .and_then(|_| temp.as_file().sync_all())
         .map_err(|e| e.to_string())?;
+    // Carry forward the existing file permissions to the replacement.
     temp.as_file()
         .set_permissions(
             fs::metadata(&target)
@@ -126,13 +145,17 @@ pub fn write(
     if read(&target)?.version != expected {
         return Err("CONFLICT: File changed while preparing save.".into());
     }
+    // Replace the target using the prepared temporary file after the second version check.
     temp.persist(&target).map_err(|e| e.to_string())?;
+    // Read back the result and detect an immediate outside change where possible.
     let after = read(&target)?;
     if after.text != text {
         return Err("CONFLICT: File changed immediately after save.".into());
     }
     Ok(after.version)
 }
+// Validate both paths and expected content before renaming. Copy history so the
+// new name can still locate previous revisions; refuse to replace another file.
 pub fn rename(
     root: &Path,
     recovery_base: &Path,
@@ -163,6 +186,7 @@ pub fn rename(
 #[cfg(windows)]
 fn rename_no_replace(from: &Path, to: &Path) -> Result<(), String> {
     use std::os::windows::ffi::OsStrExt;
+    // Windows expects UTF-16 strings ending with a zero code unit.
     let from: Vec<u16> = from.as_os_str().encode_wide().chain(Some(0)).collect();
     let to: Vec<u16> = to.as_os_str().encode_wide().chain(Some(0)).collect();
     // No REPLACE_EXISTING or COPY_ALLOWED: never clobber a destination, even if it
@@ -181,6 +205,8 @@ fn rename_no_replace(_from: &Path, _to: &Path) -> Result<(), String> {
     Err("Safe rename is currently supported by the Windows desktop app.".into())
 }
 
+// These tests use temporary directories and Unicode fixtures to exercise file
+// preservation, conflicts and path handling without using actual user documents.
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -190,10 +216,10 @@ mod tests {
         let root = dir.path().canonicalize().unwrap();
         let recovery = tempfile::tempdir().unwrap();
         let path = "writing.md";
-        let before = "\u{feff}# اردو\r\nHello  \r\n";
+        let before = "\u{feff}# \u{0627}\u{0631}\u{062f}\u{0648}\r\nHello  \r\n";
         fs::write(root.join(path), before).unwrap();
         let snapshot = read(&root.join(path)).unwrap();
-        let after = "\u{feff}# اردو\r\nUpdated  \r\n";
+        let after = "\u{feff}# \u{0627}\u{0631}\u{062f}\u{0648}\r\nUpdated  \r\n";
         let version = write(&root, recovery.path(), path, after, &snapshot.version).unwrap();
         assert_eq!(read(&root.join(path)).unwrap().text, after);
         assert_eq!(version, hash(after.as_bytes()));
@@ -254,13 +280,13 @@ mod tests {
         let root = dir.path().canonicalize().unwrap();
         let recovery = tempfile::tempdir().unwrap();
         fs::create_dir(root.join("folder")).unwrap();
-        fs::write(root.join("اردو.md"), "keep me").unwrap();
-        crate::recovery::store(recovery.path(), &root, "اردو.md", "older", "before-save").unwrap();
-        let version = read(&root.join("اردو.md")).unwrap().version;
-        assert!(rename(&root, recovery.path(), "اردو.md", "../outside.md", &version).is_err());
-        let moved = rename(&root, recovery.path(), "اردو.md", "folder/new.md", &version).unwrap();
+        fs::write(root.join("\u{0627}\u{0631}\u{062f}\u{0648}.md"), "keep me").unwrap();
+        crate::recovery::store(recovery.path(), &root, "\u{0627}\u{0631}\u{062f}\u{0648}.md", "older", "before-save").unwrap();
+        let version = read(&root.join("\u{0627}\u{0631}\u{062f}\u{0648}.md")).unwrap().version;
+        assert!(rename(&root, recovery.path(), "\u{0627}\u{0631}\u{062f}\u{0648}.md", "../outside.md", &version).is_err());
+        let moved = rename(&root, recovery.path(), "\u{0627}\u{0631}\u{062f}\u{0648}.md", "folder/new.md", &version).unwrap();
         assert_eq!(moved.text, "keep me");
-        assert!(!root.join("اردو.md").exists());
+        assert!(!root.join("\u{0627}\u{0631}\u{062f}\u{0648}.md").exists());
         let history = crate::recovery::revisions(recovery.path(), &root, "folder/new.md").unwrap();
         assert_eq!(
             crate::recovery::read(recovery.path(), &root, "folder/new.md", &history[0].id).unwrap(),
@@ -276,6 +302,8 @@ mod tests {
         assert!(root.join("folder/new.md").exists());
     }
 }
+// List one directory level for lazy tree navigation; skip hidden entries and links.
+// Return directories and Markdown files, with directories sorted before files.
 pub fn list(root: &Path, path: &str) -> Result<Vec<Entry>, String> {
     let target = if path.is_empty() {
         root.to_path_buf()
