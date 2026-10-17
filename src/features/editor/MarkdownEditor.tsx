@@ -2,7 +2,7 @@
 // CodeMirror owns editor interaction; the session owns saving and document state.
 // Settings use a reconfigurable compartment rather than recreating the editor.
 
-import { useEffect, useRef } from "react"
+import { useEffect, useMemo, useRef, useState } from "react"
 
 import { Compartment, EditorState } from "@codemirror/state"
 
@@ -37,6 +37,7 @@ import { searchKeymap, highlightSelectionMatches } from "@codemirror/search"
 import type DocumentSession from "../../core/document-session"
 
 import type { Settings } from "../settings/settings"
+import { hasLongLine, longLineDetected } from "./long-lines"
 
 // Describe the jump/search operations an editor handle may expose.
 export interface EditorHandle {
@@ -70,11 +71,27 @@ export default function MarkdownEditor({
   // A Compartment is a replaceable group of CodeMirror extensions/settings.
   const configuration = useRef(new Compartment())
 
+  // This exception is local to the open editor, never a saved preference or text edit.
+  // Detect before mounting so the first layout cannot wrap a million-character line.
+  const initiallyLong = useMemo(() => hasLongLine(session.text), [session, generation])
+  const [detectedDuringEditing, setDetectedDuringEditing] = useState(false)
+  const [wrapOverride, setWrapOverride] = useState<{
+    session: DocumentSession; generation: number; enabled: boolean
+  } | null>(null)
+  // Associate consent to slower wrapping with this exact document generation.
+  // A switch must not briefly wrap the next extreme document before effects reset.
+  const wrapAnyway = wrapOverride?.session === session &&
+    wrapOverride.generation === generation && wrapOverride.enabled
+  const guarded = initiallyLong || detectedDuringEditing
+  const wrap = settings.wrap && (!guarded || wrapAnyway)
+
   // Keep the latest parent callback without making callback identity recreate the editor.
   const callback = useRef(onReady)
   callback.current = onReady
 
   useEffect(() => {
+    setDetectedDuringEditing(false)
+    setWrapOverride(null)
     // Create the editor after React has attached the host element to the page.
     const editor = new EditorView({
       parent: host.current!,
@@ -82,6 +99,7 @@ export default function MarkdownEditor({
         doc: session.text,
         // Extensions enable undo history, selection, Markdown parsing, folding and highlighting.
         extensions: [
+          longLineDetected,
           history(),
           drawSelection(),
           rectangularSelection(),
@@ -117,6 +135,7 @@ export default function MarkdownEditor({
           // Forward text changes to the session; cursor-only updates do not count as edits.
           EditorView.updateListener.of((update) => {
             if (update.docChanged) session.edit(update.state.doc)
+            if (update.state.field(longLineDetected)) setDetectedDuringEditing(true)
           }),
 
           // Reserve a settings slot that the second effect fills without replacing the document.
@@ -149,7 +168,7 @@ export default function MarkdownEditor({
     // Dispatch a configuration transaction to the existing editor, preserving its text/history.
     view.current?.dispatch({
       effects: configuration.current.reconfigure([
-        ...(settings.wrap ? [EditorView.lineWrapping] : []),
+        ...(wrap ? [EditorView.lineWrapping] : []),
         ...(settings.lineNumbers ? [lineNumbers()] : []),
         highlightActiveLine(),
 
@@ -205,7 +224,17 @@ export default function MarkdownEditor({
         ),
       ]),
     })
-  }, [session, generation, settings, locked])
+  }, [session, generation, settings, locked, wrap])
 
-  return <div className="markdown-editor" ref={host} />
+  return <>
+    {guarded && settings.wrap && <div className="long-line-notice" role="status">
+      {wrapAnyway
+        ? "Wrapping very long lines may slow this document down."
+        : "Wrapping is paused for this document because it contains an exceptionally long line. Scroll sideways to read it. Your text is unchanged."}
+      <button onClick={() => setWrapOverride({ session, generation, enabled: !wrapAnyway })}>
+        {wrapAnyway ? "Pause wrapping" : "Wrap anyway"}
+      </button>
+    </div>}
+    <div className="markdown-editor" ref={host} />
+  </>
 }

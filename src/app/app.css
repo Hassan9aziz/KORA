@@ -12,6 +12,8 @@
 .kora-main .editor-toolbar { flex-shrink: 0; }
 .markdown-editor { flex: 1; min-height: 0; overflow: hidden; }
 .markdown-editor .cm-editor { height: 100%; }
+.long-line-notice { padding: 8px 16px; color: var(--muted); background: var(--panel); font-size: 13px; }
+.long-line-notice button { margin-left: 12px; }
 .kora-tree, .kora-headings { flex: 1; overflow: auto; min-height: 0; padding: 10px 0; }
 .index-tools { display: flex; gap: 6px; padding: 10px; border-bottom: 1px solid var(--line-soft); }
 .index-tools button { background: transparent; color: var(--muted); font-size: 11px; padding: 4px; }

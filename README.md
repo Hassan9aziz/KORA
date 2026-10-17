@@ -4,7 +4,7 @@
 
 A personal-first writing and knowledge workspace, with a longer-term vision of an organized knowledge network: authored books and nested ideas, contextual discussion, reviewed contributions, and shared libraries that preserve authorship.
 
-The current implementation is the Windows/local Markdown foundation. On October 15 the current source passed type checking, 13 core tests, both frontend builds and 6 browser workflow tests, including a synthetic 300,005-word document. Browser tests simulate desktop file calls. Native compilation/package and real-file evaluation on this machine await Rust/Cargo and C++/SDK prerequisites; the October 9 native package is historical evidence. The broader knowledge network is future direction, not implemented functionality.
+The current implementation is the Windows/local Markdown foundation. On October 16, type checking, 15 core tests, 7 browser tests, 8 native tests and Windows 0.2.0 packaging/installation passed. Installed-app checks cover save/close/reopen, durable-draft crash recovery, read-only/moved-file failures and external conflicts, including synthetic local files under OneDrive. An optional wrapping fallback reduced an extreme-paragraph open/edit/save exercise from 14.7 s to 3.79 s. Browser tests simulate desktop calls; native checks use real disk files. Daily-use acceptance, OS dialogs and offline/cloud-only OneDrive behavior remain open; see CURRENT_STATE. The broader knowledge network is future direction, not implemented functionality.
 
 Start with [AI/CURRENT_STATE.md](AI/CURRENT_STATE.md) for status, [AI/ROADMAP.md](AI/ROADMAP.md) for priorities, and [AI/DESKTOP_SETUP.md](AI/DESKTOP_SETUP.md) for setup. Use copies of documents until save/recovery checks pass.
 
@@ -15,7 +15,7 @@ Read [the product vision](AI/KORA_MASTER_CONTEXT.md) and [future knowledge-netwo
 - Existing browser/Figma development: `pnpm dev` (configured default port 8443).
 - Desktop-style browser development: `pnpm dev:desktop` (loopback port 8444).
 - Native desktop development: `pnpm desktop` (requires Windows Rust/MSVC/WebView2 setup).
-- Windows packaging: `pnpm desktop:package` (October 9 packaging success recorded in CURRENT_STATE).
+- Windows packaging: `pnpm desktop:package` (current October 16 evidence recorded in CURRENT_STATE).
 
 These commands are instructions, not evidence that the app has been built or launched. Native verification is authorized and still required before use with original writing.
 

@@ -1,8 +1,12 @@
 # Desktop setup and launch
 
-Checkpoint: 2026-10-09. Frontend checks, Windows release compilation, and NSIS packaging passed. No installer execution or app launch has been performed.
+Checkpoint: 2026-10-16. Current builds, installation and installed-app checks passed; see CURRENT_STATE for the latest wrapping fallback and safety evidence. Older setup attempts below are historical.
 
-## Current machine check — October 15
+## Current machine check — October 16
+
+Rust/Cargo 1.99.0 (stable MSVC), Visual Studio Community 2026 C++ tools and Windows SDK 10.0.26100.0 are now detected. If Cargo is absent from an existing terminal's PATH, prepend `$env:USERPROFILE\.cargo\bin` for that terminal; a new terminal can also use the explicit executable path. Native tests (8), release packaging, installation and installed-app save/close/reopen plus durable-draft crash/read-only/moved/conflict checks passed. The safety checks also passed for local files under OneDrive. Kora 0.2.0 is installed at `%LOCALAPPDATA%\Kora\kora.exe`; the installer is at `%LOCALAPPDATA%\Kora\build-target\release\bundle\nsis\Kora_0.2.0_x64-setup.exe`. Cargo was added to the user PATH for future terminals. See CURRENT_STATE for remaining OS/failure cases and extreme-paragraph performance.
+
+## Historical setup attempt — October 15
 
 The tool versions and native package below are historical October 9 evidence. On the current host, Node 26.10.0 and the bundled pnpm 11.25.0 runner were observed. Current type check, frontend builds, 13 core tests and 6 headless Edge tests passed. Cargo was not available; Visual Studio Community 2026 was present without a detected C++ tools component or Windows SDK include directory. Install/finish Rust stable MSVC plus Visual Studio's **Desktop development with C++** workload before native checks. The owner has authorized verification; no new permission is required for these steps.
 

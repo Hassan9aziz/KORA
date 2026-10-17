@@ -1,3 +1,8 @@
+/** Playwright runs the real React/CodeMirror interface in Edge.
+ * The injected Tauri bridge simulates native file calls using in-memory records.
+ * These tests establish UI behavior, not native filesystem safety; Rust tests
+ * exercise the actual native file functions separately.
+ */
 import { test, expect } from "@playwright/test"
 let pageErrors: string[] = []
 test.beforeEach(async ({ page }) => {
@@ -5,12 +10,15 @@ test.beforeEach(async ({ page }) => {
   page.on("pageerror", (error) => pageErrors.push(error.message))
   // Real UI/editor with a deterministic IPC boundary. Native filesystem is tested by cargo test.
   await page.addInitScript(() => {
+    // Unicode escapes preserve real Urdu at runtime while keeping source English.
+    // Repetition creates large fixtures locally; no model-generated prose is needed.
     const files: Record<string, string> = {
       "Welcome.md": "# Welcome\n\nStart writing here.\n\n## Ideas\nAn idea.",
       "Notes.md": "# Notes\nSecond file",
-      "Large.md": "# Section\nhello اردو world\n".repeat(60001),
+      "Extreme.md": "# Extreme\n" + "Writing words ".repeat(150001),
+      "Large.md": "# Section\nhello \u0627\u0631\u062f\u0648 world\n".repeat(60001),
       "LongParagraphs.md": Array.from({ length: 250 }, (_, index) =>
-        `## Chapter ${index + 1}\n\n${"Writing ideas اردو الفاظ words ".repeat(240)}\n\n`,
+        `## Chapter ${index + 1}\n\n${"Writing ideas \u0627\u0631\u062f\u0648 \u0627\u0644\u0641\u0627\u0638 words ".repeat(240)}\n\n`,
       ).join(""),
     }
     const history: Record<string, {
@@ -22,6 +30,7 @@ test.beforeEach(async ({ page }) => {
     let sequence = 0
     const win = window as any
     win.__files = files
+    // Tests seed crash drafts through this reference before opening a document.
     win.__history = history
     win.__TAURI_EVENT_PLUGIN_INTERNALS__ = { unregisterListener: () => {} }
     win.__TAURI_INTERNALS__ = {
@@ -105,7 +114,7 @@ test.beforeEach(async ({ page }) => {
     }
   })
   await page.goto("/")
-  await page.getByRole("button", { name: "Test writing →" }).click()
+  await page.getByRole("button", { name: "Test writing \u2192" }).click()
 })
 test.afterEach(async ({ page }) => {
   // Vite's runtime overlay would obscure the app if an uncaught error occurred.
@@ -287,6 +296,7 @@ test("long paragraphs support undo, find, preview and reopening", async ({ page 
   await expect(page.getByText("Saved to local file", { exact: true })).toBeVisible()
   await expect.poll(() => page.evaluate(() => (window as any).__files["LongParagraphs.md"].startsWith("Retained ## Chapter 1"))).toBe(true)
   await page.getByRole("button", { name: "Find", exact: true }).click()
+  // CodeMirror commits its query on keyup. Typing emits those events; fill alone does not.
   await page.locator(".cm-search input[name=search]").pressSequentially("Chapter 250")
   await page.keyboard.press("Enter")
   await page.keyboard.press("Escape")
@@ -298,4 +308,26 @@ test("long paragraphs support undo, find, preview and reopening", async ({ page 
   await expect(editor).toBeVisible()
   expect(await page.evaluate(() => (window as any).__files["LongParagraphs.md"].includes("Temporary "))).toBe(false)
   console.log(`300,750-word long-paragraph fixture edit/undo/find/preview/reopen: ${Date.now() - started} ms (headless Edge, mocked IPC)`)
+})
+
+// A single huge line exercises the wrapping fallback rather than total file size.
+test("extreme lines open unwrapped, preserve bytes and leave other documents wrapped", async ({ page }) => {
+  await page.getByRole("button", { name: "Extreme.md", exact: true }).click()
+  await expect(page.getByRole("button", { name: "Wrap anyway", exact: true })).toBeVisible()
+  const editor = page.getByRole("textbox", { name: "Markdown document" })
+  await expect(editor).not.toHaveClass(/cm-lineWrapping/)
+  await editor.focus()
+  await page.keyboard.press("Control+Home")
+  await page.keyboard.type("Edited ")
+  await page.keyboard.press("Control+s")
+  await expect.poll(() => page.evaluate(() => (window as any).__files["Extreme.md"])).toBe(
+    "Edited # Extreme\n" + "Writing words ".repeat(150001),
+  )
+  await page.getByRole("button", { name: "Wrap anyway", exact: true }).click()
+  await expect(editor).toHaveClass(/cm-lineWrapping/)
+  await page.getByRole("button", { name: "Pause wrapping", exact: true }).click()
+  await expect(editor).not.toHaveClass(/cm-lineWrapping/)
+  await page.getByRole("button", { name: "Notes.md", exact: true }).click()
+  await expect(editor).toHaveClass(/cm-lineWrapping/)
+  await expect(page.getByRole("button", { name: "Wrap anyway", exact: true })).toHaveCount(0)
 })

@@ -119,6 +119,11 @@ pub fn write(
     expected: &str,
 ) -> Result<String, String> {
     let target = document(root, path, false)?;
+    // Do not prepare a read-only temporary replacement that Windows cannot clean
+    // up after a failed rename. The session has already retained the edit draft.
+    if fs::metadata(&target).map_err(|e| e.to_string())?.permissions().readonly() {
+        return Err("This file is read-only. Make it writable or export a copy of your edits.".into());
+    }
     let before = read(&target)?;
     if before.version != expected {
         return Err("CONFLICT: File changed outside Kora. Reload or export your edits.".into());
@@ -210,6 +215,64 @@ fn rename_no_replace(_from: &Path, _to: &Path) -> Result<(), String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    // Simulate an offline/moved file and Windows read-only attribute on disposable
+    // files. Failed saves must preserve the existing bytes and the caller's draft.
+    #[test]
+    fn unavailable_and_readonly_files_keep_drafts_and_original_bytes() {
+        let dir = tempfile::tempdir().unwrap();
+        let root = dir.path().canonicalize().unwrap();
+        let recovery = tempfile::tempdir().unwrap();
+        let target = root.join("protected.md");
+        fs::write(&target, "original").unwrap();
+        let version = read(&target).unwrap().version;
+        crate::recovery::store(recovery.path(), &root, "protected.md", "unsaved", "draft").unwrap();
+        let original_permissions = fs::metadata(&target).unwrap().permissions();
+        let mut readonly = original_permissions.clone();
+        readonly.set_readonly(true);
+        fs::set_permissions(&target, readonly).unwrap();
+        let result = write(&root, recovery.path(), "protected.md", "unsaved", &version);
+        // Restore permissions even when an assertion fails, so temp cleanup can run.
+        fs::set_permissions(&target, original_permissions).unwrap();
+        assert!(result.is_err());
+        assert_eq!(fs::read_to_string(&target).unwrap(), "original");
+        fs::rename(&target, root.join("moved.md")).unwrap();
+        assert!(write(&root, recovery.path(), "protected.md", "unsaved", &version).is_err());
+        assert!(!target.exists());
+        assert_eq!(fs::read_to_string(root.join("moved.md")).unwrap(), "original");
+        let draft = crate::recovery::revisions(recovery.path(), &root, "protected.md").unwrap()
+            .into_iter().find(|item| item.kind == "draft").unwrap();
+        assert_eq!(crate::recovery::read(recovery.path(), &root, "protected.md", &draft.id).unwrap(), "unsaved");
+    }
+
+    // Exercise real disk I/O with a large, disposable UTF-8 file. The repeated
+    // Unicode escapes become Urdu characters at runtime; no original writing is read.
+    // A successful result covers these storage functions, not UI responsiveness.
+    #[test]
+    fn large_document_save_reopen_and_recovery_preserve_bytes() {
+        let dir = tempfile::tempdir().unwrap();
+        let root = dir.path().canonicalize().unwrap();
+        let recovery = tempfile::tempdir().unwrap();
+        let path = "large.md";
+        // Five words per repetition plus the heading produce more than 300,000 words.
+        let paragraph = "Writing ideas \u{0627}\u{0631}\u{062f}\u{0648} \u{0627}\u{0644}\u{0641}\u{0627}\u{0638} words ".repeat(60_001);
+        let before = format!("\u{feff}# Large document\r\n{paragraph}\r\n");
+        fs::write(root.join(path), &before).unwrap();
+        let snapshot = read(&root.join(path)).unwrap();
+        let after = format!("{before}Saved ending.\r\n");
+        let started = std::time::Instant::now();
+        let version = write(&root, recovery.path(), path, &after, &snapshot.version).unwrap();
+        // Read a fresh snapshot rather than trusting the write function's return value.
+        let reopened = read(&root.join(path)).unwrap();
+        assert_eq!(reopened.text.as_bytes(), after.as_bytes());
+        assert_eq!(reopened.version, version);
+        let history = crate::recovery::revisions(recovery.path(), &root, path).unwrap();
+        let prior = crate::recovery::read(recovery.path(), &root, path, &history[0].id).unwrap();
+        assert_eq!(prior.as_bytes(), before.as_bytes());
+        eprintln!("Native large-file save/reopen/recovery: {} bytes, {:?}", after.len(), started.elapsed());
+        // Temporary directories remove only these test-created files when dropped.
+    }
+
     #[test]
     fn save_preserves_utf8_and_prior_bytes_and_rejects_conflicts() {
         let dir = tempfile::tempdir().unwrap();

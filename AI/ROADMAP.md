@@ -23,9 +23,9 @@ The owner controls when tests, builds, app launches, and performance checks run.
 | Milestone | Status | Dependency |
 |---|---|---|
 | M0: Direction and progression documentation | Written 2026-10-08 | Owner may refine choices |
-| M1: Desktop and large-document feasibility | Current frontend builds and synthetic browser exercise passed; native evaluation pending | Rust/C++/SDK setup and temporary-file evaluation |
-| M2: Safe local Markdown writing | Core and mocked-IPC browser tests passed; native safety gate not passed | M1 and native save/recovery verification |
-| M3: Personal daily-use release | Development installer built; installation and daily use unverified | M2 |
+| M1: Desktop and large-document feasibility | Builds and synthetic exercises passed; extreme-line fallback reduced installed open/edit/save from 14.7 s to 3.79 s | Owner acceptance of measured responsiveness; extreme wrapped layout remains slow |
+| M2: Safe local Markdown writing | Tests, native save/close/reopen, durable-draft crash recovery, read-only/moved/conflict checks passed, including local OneDrive files | OS dialogs, cloud-only/offline hydration and interruption during native replacement |
+| M3: Personal daily-use release | 0.2.0 installer built and installed; daily-use acceptance pending | M2 |
 | M4: Better writing and knowledge navigation | Deferred | Stable daily use |
 | M5: Private distribution and portability | Deferred | Safe install/update and recovery |
 | M6: Extensibility and plugin consolidation | Deferred | Stable core and extension boundaries |

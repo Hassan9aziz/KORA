@@ -11,6 +11,22 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), adapted 
 ### Planned
 - See ROADMAP.md for the active milestone queue; avoid duplicating it here.
 
+## [2026-10-16]
+
+### Performance and native failure follow-up
+- Added a visible, reversible wrapping fallback for exceptionally long lines without changing Markdown bytes or saved preferences. Installed extreme-file open/edit/save improved from about 14.7 s to 3.79 s; opening alone took 590 ms. Choosing wrapping still permits slow layout.
+- Reject read-only native saves before preparing a replacement, with a clearer error. Added changed-line safeguard and real filesystem regression tests.
+- Passed type checking, 15 core, 7 browser and 8 native tests; rebuilt and installed the updated 0.2.0 package.
+- Verified durable-draft recovery after forced termination, explicit-save review, read-only/moved-file retries and external conflicts, including a synthetic folder under OneDrive. Remote sync/offline hydration and native OS dialogs remain unverified.
+- Added a repeatable installed-app safety script and documented its isolation/cleanup limits in tests/native/README.md.
+
+- Completed Rust/MSVC/Windows SDK setup and generated Cargo's root-package version correction (0.1.0 to 0.2.0; no dependency upgrades).
+- Added a native large-file save/reopen/recovery preservation test; all 7 native tests passed.
+- Passed all 13 core tests and all 6 browser tests after the English-source/Unicode-escape explanation pass.
+- Built and installed Kora 0.2.0; verified installed-app native save, exact large-file contents, close flushing and restart/reopen using disposable data.
+- Recorded a 14.7-second native extreme single-paragraph open/edit/save exercise; further performance work remains before claiming daily-use acceptance.
+- Added nearby explanations to Dialog and changed tests plus a learning-guide walkthrough. Updated handoff with evidence and remaining limits.
+
 ## [2026-10-15]
 
 ### Authorized verification and fixes

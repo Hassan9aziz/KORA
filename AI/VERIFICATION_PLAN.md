@@ -1,10 +1,10 @@
 # Verification queue
 
-On 2026-10-09 the owner authorized the proposed first verification step, superseding the earlier implementation-only restriction for compile/build checks. TypeScript, browser build, desktop frontend build, native release compilation, and NSIS packaging passed. Native build artifacts use a C: target after a Z: storage failure. Installation, launch, runtime, and performance checks below have not been executed. See CURRENT_STATE.md for evidence.
+The owner authorized tests, builds, installation, launches and the October 16 performance/failure follow-up. Current evidence includes 15 core, 7 browser and 8 native tests, packaging/install, real save/close/reopen, durable-draft crash recovery and read-only/moved/conflict cases in temporary and OneDrive folders. The checklist below mixes completed coverage with remaining scenarios; CURRENT_STATE.md records the distinction. OS dialogs, cloud-only/offline hydration and interruption inside native replacement remain open.
 
 ## October 15 authorized repair checks
 
-Authorization is granted. Current type check, 13 core tests, both frontend builds and 6 mocked-IPC browser tests passed; see CURRENT_STATE. Native tests/package remain blocked by missing tools on this machine. Specifically cover recovery prompts on direct open, recent-folder reopen and reload; blocked navigation/close before resolving a draft; mixed-ending draft rejection with export available; and immediate outline clearing on file switches. Existing runtime and native tests are source only until results are recorded.
+Authorization is granted. Current type check, 13 core tests, both frontend builds and 6 mocked-IPC browser tests passed; see CURRENT_STATE. On October 16 native prerequisites were confirmed, 7 native tests and release packaging passed, and the installed app saved/closed/reopened disposable files through real IPC. Remaining native cases and the extreme-paragraph performance limit are listed in CURRENT_STATE. Specifically cover recovery prompts on direct open, recent-folder reopen and reload; blocked navigation/close before resolving a draft; mixed-ending draft rejection with export available; and immediate outline clearing on file switches. Existing runtime and native tests are source only until results are recorded.
 
 ## 1. Compile and package
 

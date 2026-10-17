@@ -1,3 +1,7 @@
+/** Unit tests for DocumentSession, which coordinates editor changes and saving.
+ * A small adapter simulates disk versions, failures and delayed writes so each
+ * test can assert which text survives without touching the owner's documents.
+ */
 import test from "node:test"
 import assert from "node:assert/strict"
 import { Text } from "@codemirror/state"
@@ -42,10 +46,10 @@ function fixture(text = "original") {
 }
 test("UTF-8, BOM, whitespace and line endings round-trip", async () => {
   for (const newline of ["\n", "\r\n", "\r"]) {
-    const f = fixture(`\uFEFF# اردو${newline}Hello  ${newline}`)
-    f.session.edit(Text.of(["# اردو", "Revised  ", ""]))
+    const f = fixture(`\uFEFF# \u0627\u0631\u062f\u0648${newline}Hello  ${newline}`)
+    f.session.edit(Text.of(["# \u0627\u0631\u062f\u0648", "Revised  ", ""]))
     assert.equal(await f.session.flush(), true)
-    assert.equal(f.disk(), `\uFEFF# اردو${newline}Revised  ${newline}`)
+    assert.equal(f.disk(), `\uFEFF# \u0627\u0631\u062f\u0648${newline}Revised  ${newline}`)
     f.session.dispose()
   }
 })
@@ -133,6 +137,7 @@ test("restore does not write disk until explicitly saved", async () => {
   f.session.dispose()
 })
 
+// A differing crash draft must be reviewed before any edit/save can replace it.
 test("pending recovery blocks edits and flush until reviewed", async () => {
   const f = fixture()
   f.adapter.revisions = async () => [{ id: "draft", date: 1, kind: "draft" }]
@@ -151,6 +156,7 @@ test("pending recovery blocks edits and flush until reviewed", async () => {
   f.session.dispose()
 })
 
+// Reject conversion while retaining the original draft bytes for export.
 test("mixed-ending recovery stays guarded and available for export", async () => {
   const f = fixture()
   const draft = "first\r\nsecond\nthird"

@@ -35,3 +35,25 @@ This change documents source behavior only. No application build, runtime test o
 ## Practice
 
 Explain why a completed save can leave the document dirty. Then follow generation from restore to the editor effect. Finally, locate the check that rejects an outdated analysis response.
+
+## Recovery-dialog verification (October 16)
+
+The shared Dialog component receives `dismissible=false` from RecoveryPrompt. This suppresses the close button and the browser's default Escape dismissal. The user must choose to load or keep the disk version; DocumentSession separately guards edits and saving. UI blocking alone is insufficient because shortcuts or other callers can still invoke session methods.
+
+The session tests use a simulated storage adapter to control failures and delayed writes. The browser tests run the real editor but substitute in-memory records for Tauri commands (IPC means messages between the web interface and native Rust process). Neither proves native disk safety. The Rust workspace tests use disposable directories and the real read/write/recovery functions. Each layer answers a different question.
+
+Fixtures express Urdu with Unicode escapes such as `\u0627` in TypeScript and `\u{0627}` in Rust. Both represent an actual Urdu character at runtime; English-only source does not remove international-text coverage. Repeating short samples locally creates large documents without generating a large AI response.
+
+Cargo reconciled the root package version in Cargo.lock from 0.1.0 to the manifest's 0.2.0. This was an automatic lockfile update, not a dependency upgrade. Keep generated lockfiles free of teaching comments; explanations belong here.
+
+This pass adds explanations to Dialog and the changed tests. It does not claim every source file now meets the full teaching standard. Current verification results belong in AI/CURRENT_STATE.md.
+
+## Extreme lines and display cost
+
+`src/features/editor/long-lines.ts` separates document size from the length of an individual line. CodeMirror stores line breaks as data; visual wrapping only changes how a line is drawn. Profiling the installed app found roughly 10 seconds in browser layout for a single multilingual paragraph containing over 300,000 words. Disabling wrapping in a diagnostic run reduced opening to 483 ms. This is a display workaround, not a faster wrapping algorithm.
+
+The editor now pauses wrapping when a line exceeds 100,000 UTF-16 code units (JavaScript string length). This is a conservative guard, not a measured universal limit. A notice explains sideways scrolling and offers **Wrap anyway**. The exception does not change stored text or the saved wrapping preference. Overrides belong to the current document generation so they cannot accidentally enable slow wrapping in another document.
+
+The CodeMirror state field checks line lengths on open and only affected lines after edits. It detects pasted paragraphs and joined lines without serializing the whole document on each keystroke. Once detected, the guard stays enabled until that editor is reopened; this prevents repeated layout changes while editing around the threshold. Undo, search and saving still use the complete document.
+
+The native writer checks the Windows read-only attribute before creating a temporary replacement. A failed save leaves the session dirty and its recovery draft available. A recovery draft is written after a typing pause, so a forced stop before that write finishes can still lose the newest keystrokes; a crash test that waits for a durable draft does not establish zero-loss recovery.
