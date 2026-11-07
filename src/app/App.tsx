@@ -850,6 +850,17 @@ export default function App() {
                   jump(line)
                 }
               }}
+              onOpenDocument={(target) => {
+                if (!workspace) {
+                  setMessage("Open a workspace folder to navigate between linked documents.");
+                  return;
+                }
+                let path = target.trim();
+                if (!path.toLowerCase().endsWith(".md") && !path.toLowerCase().endsWith(".markdown")) {
+                  path += ".md";
+                }
+                openDocument(path);
+              }}
             />
           ) : (
             <div className="welcome">
@@ -908,7 +919,7 @@ export default function App() {
             </span>
             <span>
               {session
-                ? `${analysis.words.toLocaleString()} words · ${state.lines.toLocaleString()} lines`
+                ? `${analysis.words.toLocaleString()} words · ${state.lines.toLocaleString()} lines · ${Math.max(1, Math.round(analysis.words / 200))} min read`
                 : "Markdown"}
             </span>
             <span>
@@ -969,7 +980,7 @@ export default function App() {
               )}
             </div>
             <div className="sidebar-note">
-              {analysis.headings.length} headings · updated after a pause
+              {analysis.headings.length} headings · {analysis.words.toLocaleString()} words
             </div>
           </aside>
         )}

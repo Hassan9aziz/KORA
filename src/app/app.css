@@ -12,6 +12,8 @@
 .kora-main .editor-toolbar { flex-shrink: 0; }
 .markdown-editor { flex: 1; min-height: 0; overflow: hidden; }
 .markdown-editor .cm-editor { height: 100%; }
+.cm-wikilink { color: var(--accent); text-decoration: underline; text-decoration-style: dotted; text-underline-offset: 3px; cursor: pointer; border-radius: 2px; }
+.cm-wikilink:hover { background: var(--accent-soft); }
 .long-line-notice { padding: 8px 16px; color: var(--muted); background: var(--panel); font-size: 13px; }
 .long-line-notice button { margin-left: 12px; }
 .kora-tree, .kora-headings { flex: 1; overflow: auto; min-height: 0; padding: 10px 0; }
@@ -26,6 +28,7 @@
 .heading-filter { background: var(--paper); border: 1px solid var(--line); margin: 12px; padding: 8px; border-radius: 4px; width: calc(100% - 24px); font-size: 12px; }
 .kora-headings button { display: block; width: 100%; text-align: left; background: transparent; padding: 7px 14px; color: var(--muted); font-size: 12px; overflow-wrap: anywhere; }
 .kora-headings button:hover { background: var(--accent-soft); color: var(--ink); }
+.heading-level { display: inline-block; min-width: 20px; font-size: 9px; font-weight: 600; letter-spacing: .04em; color: var(--accent); opacity: .7; margin-right: 6px; text-align: right; }
 .welcome { margin: auto; padding: 40px; max-width: 600px; }
 .welcome-kicker { font-size: 10px; letter-spacing: .18em; color: var(--accent); }
 .welcome h1 { font-family: "Source Serif 4", Georgia, serif; font-size: 36px; font-weight: 400; margin: 16px 0; }

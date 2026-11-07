@@ -1,5 +1,7 @@
 # Kora workspace guidance
 
+Read [CURRENT.md](CURRENT.md) for the current portfolio alignment; historical implementation logs do not override newer explicit owner decisions.
+
 Kora is a personal-first Markdown writing workspace with a future organized-knowledge network. Read AI/KORA_MASTER_CONTEXT.md for direction, AI/CURRENT_STATE.md for implementation evidence, and AI/FUTURE_IDEAS.md for the October 15 concepts and open proposals. The current implementation is the desktop/local writing foundation; public libraries, contextual collaboration and shared topics are future work.
 
 Preserve ordinary Markdown files and the independently useful personal experience. Do not turn future concepts into implemented-feature claims or silently replace the local document model. Tests, builds, launches and deployments require owner authorization. The notes below retain browser scaffold details; use AI/ARCHITECTURE.md and current source for ownership when they differ.
@@ -42,9 +44,9 @@ This project uses **Tailwind CSS v4** through the `@tailwindcss/vite` plugin con
 - Ensure JSX tags are closed and braces are balanced.
 - Export components as default exports.
 
-## Proximity learning and language standard
+## Absurdity learning and language standard
 
-Hassan owns this project within Proximity, the parent umbrella for Kora, Circle, Jora, Jazab and Degree. Hassan and his brother Ali share a ChatGPT account; do not attribute one person's projects or preferences to the other.
+Hassan owns this project within Absurdity, the parent umbrella for Kora, Circle, Jora, Jazab and Degree. Hassan and his brother Ali share a ChatGPT account; do not attribute one person's projects or preferences to the other.
 
 - Write all authored project content in English: code identifiers, comments, explanations, documentation and developer-facing messages. Do not write Roman Urdu in project files.
 - Make code teachable as it is written. Explain unfamiliar or complex statements line by line, beside the statement or immediately above it. Explain straightforward related statements as a short block.

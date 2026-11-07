@@ -1,4 +1,8 @@
-# KORA — MASTER PROJECT CONTEXT
+# KORAM — MASTER PROJECT CONTEXT
+
+Current portfolio boundary, 7 November 2026: reader/library/annotation/reading-club concepts are integrated into Koram rather than maintained as a separate Readers app. Critique/review remains within Koram. This is a concept/UI-source integration, not implemented social backend functionality. Read ../CURRENT.md for portfolio alignment and CURRENT_STATE.md for actual native/source evidence; older dated checkpoints below retain their original scope.
+
+Naming update, 4 November 2026: Koram is the preferred working name for Kora; Koral is removed from the shortlist. The owner derives it from kora (blank/empty) and ilm (knowledge). This records the owner's intended coinage, not an independently verified etymology. Existing KORA paths and application identifiers remain unchanged. The parent company is now Absurdity (formerly Proximity).
 
 ## STATUS
 

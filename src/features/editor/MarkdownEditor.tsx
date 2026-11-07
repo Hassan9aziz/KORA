@@ -38,6 +38,7 @@ import type DocumentSession from "../../core/document-session"
 
 import type { Settings } from "../settings/settings"
 import { hasLongLine, longLineDetected } from "./long-lines"
+import { wikilinkHighlightPlugin, wikilinkClickHandler } from "./links"
 
 // Describe the jump/search operations an editor handle may expose.
 export interface EditorHandle {
@@ -53,6 +54,7 @@ interface Props {
   generation: number
   locked: boolean
   onReady(view: EditorView | null): void
+  onOpenDocument?(target: string): void
 }
 
 export default function MarkdownEditor({
@@ -61,6 +63,7 @@ export default function MarkdownEditor({
   generation,
   locked,
   onReady,
+  onOpenDocument,
 }: Props) {
   // React attaches this ref to the div that will contain CodeMirror's DOM.
   const host = useRef<HTMLDivElement>(null)
@@ -88,6 +91,8 @@ export default function MarkdownEditor({
   // Keep the latest parent callback without making callback identity recreate the editor.
   const callback = useRef(onReady)
   callback.current = onReady
+  const openCallback = useRef(onOpenDocument)
+  openCallback.current = onOpenDocument
 
   useEffect(() => {
     setDetectedDuringEditing(false)
@@ -100,6 +105,8 @@ export default function MarkdownEditor({
         // Extensions enable undo history, selection, Markdown parsing, folding and highlighting.
         extensions: [
           longLineDetected,
+          wikilinkHighlightPlugin,
+          wikilinkClickHandler((target) => openCallback.current?.(target)),
           history(),
           drawSelection(),
           rectangularSelection(),
